@@ -153,7 +153,7 @@ public class Chef extends Entity{
                     // nanti penamaan Class Chef diubah menjadi Chef sih kayaknya
 
                     // oh ya btw, hrusnya CookingStation tuh extends abstract class 
-                    // Stations/abstract class SuperObject/implements interface Stations, 
+                    // Stations/abstract class GameObject/implements interface Stations, 
                     // Sesuai kesepakatan kelompok aja
                     break;
             

@@ -10,7 +10,7 @@ import java.awt.Graphics2D;
 import javax.swing.JPanel;
 
 import entity.Chef;
-import object.SuperObject;
+import object.GameObject;
 import world.TileManager;
 
 public class GamePanel extends JPanel implements Runnable{
@@ -41,7 +41,7 @@ public class GamePanel extends JPanel implements Runnable{
 
     // ENTITY AND OBJECT
     public Chef chef = new Chef(this, inputH);
-    public SuperObject obj[] = new SuperObject[34];
+    public GameObject obj[] = new GameObject[34];
 
     public GamePanel() {
 

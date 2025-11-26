@@ -6,9 +6,9 @@ import java.io.IOException;
 
 import javax.imageio.ImageIO;
 
-import object.SuperObject;
+import object.GameObject;
 
-public class OBJ_AssemblyStation extends SuperObject{
+public class OBJ_AssemblyStation extends GameObject{
     
     public OBJ_AssemblyStation(int pilihan) {
         super.name = "Assembly Station";

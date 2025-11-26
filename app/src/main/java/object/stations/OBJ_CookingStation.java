@@ -6,9 +6,9 @@ import java.io.IOException;
 
 import javax.imageio.ImageIO;
 
-import object.SuperObject;
+import object.GameObject;
 
-public class OBJ_CookingStation extends SuperObject{
+public class OBJ_CookingStation extends GameObject{
     
     public OBJ_CookingStation(int pilihan) {
         super.name = "Cooking Station";

@@ -10,7 +10,7 @@ import java.awt.image.BufferedImage;
 
 import main.GamePanel;
 
-public class SuperObject {
+public class GameObject {
     
     public BufferedImage image;
     public String name;
