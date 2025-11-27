@@ -7,6 +7,7 @@
 
 plugins {
     // Apply the application plugin to add support for building a CLI application in Java.
+    id 'java'
     id 'application'
 }
 
@@ -23,6 +24,10 @@ dependencies {
 
     // This dependency is used by the application.
     implementation libs.guava
+
+    // This dependency is used for logging.
+    implementation 'org.slf4j:slf4j-api:2.0.12'
+    implementation 'ch.qos.logback:logback-classic:1.4.14'
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
@@ -34,7 +39,7 @@ java {
 
 application {
     // Define the main class for the application.
-    mainClass = 'org.example.App'
+    mainClass = 'main.Main'
 }
 
 tasks.named('test') {
