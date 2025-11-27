@@ -1,0 +1,80 @@
+package object.stations;
+
+import java.util.Queue;
+import java.util.LinkedList;
+
+import object.items.Plate;
+
+public class WashingStation extends Station {
+    private Queue<Plate> dirtyPlates;
+    private Queue<Plate> cleanPlates;
+    private boolean inProgress;
+    private long washingStartTime;
+
+    public WashingStation() {
+        super("Washing Station");
+        this.dirtyPlates = new LinkedList<>();
+        this.cleanPlates = new LinkedList<>();
+        this.inProgress = false;
+        this.washingStartTime = 0;
+    }
+
+    public void addDirtyPlates(Plate plate) {
+        if(plate.isClean()){
+            return;
+        }
+        dirtyPlates.add(plate);
+    }
+
+    public void startWashing() {
+        if(dirtyPlates.isEmpty() || inProgress){
+            return;
+        }
+
+        inProgress = true;
+        Plate plate = dirtyPlates.poll();
+        washingStartTime = System.currentTimeMillis();
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Thread.sleep(3000);
+                    plate.setClean(true);
+                    cleanPlates.add(plate);
+                } catch (InterruptedException e) {
+                } finally{
+                    inProgress = false;
+                }
+            }
+        }).start();
+    }
+
+    public void checkWashingStatus() {
+        if(!inProgress) {
+            return;
+        }
+
+        long currentTime = System.currentTimeMillis();
+        long washTime = currentTime - washingStartTime;
+
+        if(washTime >= 3000) {
+            Plate plate = dirtyPlates.peek();
+            plate.setClean(true);
+            cleanPlates.add(plate);
+            inProgress = false;
+        }
+    }
+
+    public void stopWashing() {
+        if(inProgress) {
+            inProgress = false;
+        }
+    }
+
+    public void resumeWashing() {
+        if(!dirtyPlates.isEmpty() && !inProgress){
+            startWashing();
+        }
+    }
+}
