@@ -3,6 +3,7 @@ package object.stations;
 import java.util.Stack;
 
 import object.items.kitchen_utensils.OBJ_Plate;
+import entity.chef.Chef;
 
 public class PlateStorage extends Station {
     private Stack<OBJ_Plate> stack;
@@ -19,18 +20,22 @@ public class PlateStorage extends Station {
         }
     }
 
-    public OBJ_Plate takePlate() {
-        if(stack.isEmpty()){
+    public OBJ_Plate takePlate() {          //logikanya dia ga peduli ga sih ktoro ato bersih
+        if(stack.isEmpty()){                //intinya ambil plate di stack paling atas
             return null;
         }
-
-        OBJ_Plate top = stack.peek();
-        if(!top.isClean()){
-            return null;
-        }
+        return stack.pop();
     }
 
-    public void addPlate(OBJ_Plate dirtyPlate) {
+    public void addPlate(OBJ_Plate dirtyPlate) {    //LIFO kl ada piring kotor taro paling atas
         stack.push(dirtyPlate);
+    }
+
+    @Override
+    public void interact(Chef chef){
+        OBJ_Plate plate = takePlate();
+        if(plate != null){
+            chef.setCurrentItem(plate);
+        }
     }
 }

@@ -5,6 +5,7 @@ import java.util.Set;
 
 import object.GameObject;
 import object.items.Item;
+import entity.chef.Chef;
 
 public abstract class Station extends GameObject {
     private String name;
@@ -30,4 +31,6 @@ public abstract class Station extends GameObject {
     public String getName() {
         return this.name;
     }
+
+    public abstract void interact(Chef chef);
 }

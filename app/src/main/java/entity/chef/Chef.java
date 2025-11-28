@@ -11,6 +11,8 @@ import javax.imageio.ImageIO;
 import entity.Entity;
 import main.GamePanel;
 import main.InputHandler;
+import object.GameObject;
+import object.items.Item;
 
 public class Chef extends Entity{
     
@@ -18,6 +20,7 @@ public class Chef extends Entity{
     InputHandler inputH;
 
     int standCounter = 0;
+    Item currentItem;
 
     public Chef(GamePanel gp, InputHandler inputH){
 
@@ -132,6 +135,16 @@ public class Chef extends Entity{
             }
 
         }
+    }
+
+    // ambil info inventori chef (apa yang dipegang chef)
+    public Item getCurrentItem(){
+        return currentItem;
+    }
+
+    // set biar chef pegang sesuatu
+    public void setCurrentItem(Item item){
+        this.currentItem = item;
     }
 
     // ini method khusus untuk pickUpObject tapi logic kode nya bisa di
