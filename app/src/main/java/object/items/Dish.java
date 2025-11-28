@@ -10,8 +10,12 @@ public class Dish extends Item{
     private List<Ingredient> components;
 
     public Dish(String name) {
-        super("Dish");
+        super(name);
         this.components = new ArrayList<>();
+    }
+
+    public List<Ingredient> getComponents() {
+        return this.components;
     }
 
     public void addComponenet(Ingredient ingredient){

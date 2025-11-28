@@ -3,13 +3,16 @@ package entity;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
-public class Entity {
+import main.GamePanel;
+
+public abstract class Entity {
 
     // untuk koordinat chef dan kecepatan si chef bergerak
     // atau juga bisa yang dipakai hanya x dan y, ini sebenernya untuk entity aja sih, 
     // kalau real obect malahan di handle sama class lainnya
     // karena di project ini entity nya hanya ada chef, maka yaudah Entity Class *slash* entity class 
     // ini sebenernya hanya untuk chef, yaitu si chef saja
+    public GamePanel gp;
     public int x, y;
     public int speed;
 
@@ -20,6 +23,7 @@ public class Entity {
     // attribut ini basically cuman untuk nge bantu animasinya aja sih
     public int spriteCounter = 0;
     public int spriteNum = 1;
+    public int spriteDirection = 1;
 
     // attribut ini untuk nge set si bounding box atau boundary dari si chefnya, 
     // jadi bounding box chefnya dimana jika intersect bounding box chef ini 
@@ -29,4 +33,8 @@ public class Entity {
     public Rectangle solidArea;
     public int solidAreaDefaultX, solidAreaDefaultY;
     public boolean collisionOn = false;
+
+    public Entity(GamePanel gp) {
+        this.gp = gp;
+    }
 }

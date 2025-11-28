@@ -22,7 +22,7 @@ public class Sound {
 
     }
 
-    public void setFIle(int i) {
+    public void setFile(int i) {
 
         try {
 
@@ -33,7 +33,7 @@ public class Sound {
 
 
         } catch (Exception e) {
-
+            e.printStackTrace();
         }
     }
 

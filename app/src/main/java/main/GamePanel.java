@@ -9,8 +9,9 @@ import java.awt.Graphics2D;
 
 import javax.swing.JPanel;
 
-import entity.Chef;
+import entity.chef.Chef;
 import object.GameObject;
+import order.OrderManager;
 import world.TileManager;
 
 public class GamePanel extends JPanel implements Runnable{
@@ -20,7 +21,7 @@ public class GamePanel extends JPanel implements Runnable{
     final int scale = 3;
 
     public final int tileSize = originalTileSize * scale; // 48x48 tile
-    public final int maxScreenCol = 14;
+    public final int maxScreenCol = 19;
     public final int maxScreenRow = 10;
     public final int screenWidth = tileSize * maxScreenCol; // 768 pixels
     public final int screenHeight = tileSize * maxScreenRow; // 576 pixels
@@ -31,12 +32,18 @@ public class GamePanel extends JPanel implements Runnable{
     // SYSTEM
     TileManager tileM = new TileManager(this);
     InputHandler inputH = new InputHandler();
-    
     // Sound music = new Sound();
     // Sound se = new Sound();
-
-    public CollisionChecker cChecker = new CollisionChecker(this);
     public AssetManager aSetter = new AssetManager(this);
+    public CollisionChecker cChecker = new CollisionChecker(this);
+    public OrderManager orderManager = new OrderManager(this);
+
+    // GAME STATE & SCORE
+    public int score = 0;
+    public int gameTime = 180; // Contoh: 180 detik (3 menit)
+    private int timerCounter = 0; // Helper untuk menghitung detik
+    public boolean gameFinished = false;
+
     Thread gameThread;
 
     // ENTITY AND OBJECT
@@ -102,6 +109,10 @@ public class GamePanel extends JPanel implements Runnable{
         
     // }
 
+
+
+
+
     // OVERALL GAME LOOP FOR NOW (*note: Not finished)
     // *note : also, Order Loop and Kitchen Loop should be seperated
     // cth:
@@ -150,7 +161,7 @@ public class GamePanel extends JPanel implements Runnable{
         long lastTime = System.nanoTime();
         long currentTime;
         long timer = 0;
-        int drawCount = 0;
+        int drawCount = 0; // ini attribut cuman untuk nunjukkin frame yang digambar ke layar per secondnya (FPS)
 
         while (this.gameThread.isAlive()) {
 
@@ -176,9 +187,11 @@ public class GamePanel extends JPanel implements Runnable{
     }
 
     // method yang kalo dipanggil akan update si chef, baik itu animasinya, interaksinya, dll
+    // dipake di method run() yang dijalanin thread nya tiap delta time.
     public void update(){
         
         this.chef.update();
+        this.orderManager.update();
     }
 
     public void paintComponent(Graphics g){
@@ -220,7 +233,7 @@ public class GamePanel extends JPanel implements Runnable{
     // // method to play sound effect
     // public void playSE(int i) { // SE = sound effect
 
-    //     this.se.setFIle(i);
+    //     this.se.setFile(i);
     //     this.se.play();
     // }
 

@@ -1,4 +1,4 @@
-package entity;
+package entity.chef;
 
 // import java.awt.Color;
 import java.awt.Graphics2D;
@@ -8,19 +8,20 @@ import java.io.IOException;
 
 import javax.imageio.ImageIO;
 
+import entity.Entity;
 import main.GamePanel;
 import main.InputHandler;
 
-public class Chef extends Entity{
+public class ChefUI extends Entity{
     
     GamePanel gp;
     InputHandler inputH;
 
     int standCounter = 0;
 
-    public Chef(GamePanel gp, InputHandler inputH){
+    public ChefUI(GamePanel gp, InputHandler inputH){
 
-        this.gp = gp;
+        super(gp);
         this.inputH = inputH;
 
         // ini masih tentatif berubah dan mungkin bisa jadi memang berubah karena 
