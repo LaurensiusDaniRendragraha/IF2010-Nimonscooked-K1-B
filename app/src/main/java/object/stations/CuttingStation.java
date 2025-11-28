@@ -2,6 +2,8 @@ package object.stations;
 
 import object.items.ingredients.Ingredient;
 import object.items.ingredients.IngredientState;
+import object.items.Item;
+import entity.chef.Chef;
 
 public class CuttingStation extends Station {
     private Ingredient currentIngredient;
@@ -32,6 +34,7 @@ public class CuttingStation extends Station {
                         Thread.sleep(3000);
                         currentIngredient.setIngredientState(IngredientState.CHOPPED);
                     } catch (InterruptedException e) {
+                        e.printStackTrace();
                     } finally{
                         inProgress = false;
                     }
@@ -49,6 +52,16 @@ public class CuttingStation extends Station {
     public void stopCutting(){
         if(inProgress){
             inProgress = false;
+        }
+    }
+
+    @Override
+    public void interact(Chef chef){
+        Item currentItem = chef.getCurrentItem();
+
+        if(currentItem instanceof Ingredient){
+            Ingredient ingredient = (Ingredient) currentItem;
+            startCutting(ingredient);
         }
     }
 }

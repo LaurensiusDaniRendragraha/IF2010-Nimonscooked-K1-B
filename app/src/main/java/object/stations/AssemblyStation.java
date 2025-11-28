@@ -7,7 +7,8 @@ import java.io.IOException;
 
 import javax.imageio.ImageIO;
 
-import object.GameObject;
+import object.stations.Station;
+import entity.chef.Chef;
 import object.items.Item;
 import object.items.kitchen_utensils.OBJ_Plate;
 import object.items.ingredients.Ingredient;
@@ -15,7 +16,7 @@ import object.items.ingredients.IngredientState;
 import object.items.Dish;
 import object.items.kitchen_utensils.KitchenUtensil;
 
-public class AssemblyStation extends GameObject{
+public class AssemblyStation extends Station{
     
     // For GUI
     public AssemblyStation(int pilihan) {
@@ -89,35 +90,70 @@ public class AssemblyStation extends GameObject{
         super("Assembly Station");
     }
 
-    public void plateDish(OBJ_Plate plate, Ingredient ingredient){
-        if(!plate.isClean()){
-            return;
-        }
+    public void placePlate(Chef chef, OBJ_Plate plate){
+        this.storedItem = plate;
+    }
 
-        if(ingredient.getIngredientState() == IngredientState.RAW){
-            plate.setClean(false);
-            Dish dish = new Dish("Dish");
+    public void plateDish(Chef chef){
+        if(storedItem instanceof OBJ_Plate){
+            OBJ_Plate plate = (OBJ_Plate) storedItem;
+            if(!plate.isClean()){
+                return;
+            }
+
+            Item currentItem = chef.getCurrentItem();
+            if(currentItem instanceof Ingredient){
+                Ingredient ingredient = (Ingredient) currentItem;
+                if(ingredient.getIngredientState() == IngredientState.RAW){
+                    plate.setClean(false);
+                    Dish dish = new Dish("Dish");
+                    dish.addComponenet(ingredient);
+                }
+            }
         }
     }
 
-    public void plateFromUtensil(OBJ_Plate plate, KitchenUtensil utensil){
-        if(!plate.isClean()){
-            return;
-        }
+    public void plateFromUtensil(Chef chef){
+        if(storedItem instanceof OBJ_Plate){
+            OBJ_Plate plate = (OBJ_Plate) storedItem;
+            if(!plate.isClean()){
+                return;
+            }
         
-        if(utensil.getContents().isEmpty()){
-            return;
+            Item currentItem = chef.getCurrentItem();
+            if(currentItem instanceof KitchenUtensil){
+                KitchenUtensil utensil = (KitchenUtensil) currentItem;
+
+                if(utensil.getContents().isEmpty()){
+                    return;
+                }
+
+                Ingredient ingredient = utensil.getContents().iterator().next();    //ambil inrgedient pertama
+                if(ingredient.getIngredientState() == IngredientState.COOKED){
+                    plate.setClean(false);
+                    Dish dish = new Dish("Dish");
+                    dish.addComponenet(ingredient);
+                    utensil.clearContents();
+                }
+            }
+        }
+    }
+
+    @Override
+    public void interact(Chef chef){
+        Item currentItem = chef.getCurrentItem();
+
+        if(currentItem instanceof OBJ_Plate){
+            OBJ_Plate plate = (OBJ_Plate) currentItem;
+            placePlate(chef, plate);
         }
 
-        Ingredient ingredient = utensil.getContents().iterator().next();    //ambil inrgedient pertama
-        if(ingredient.getIngredientState() == IngredientState.COOKED){
-            plate.setClean(false);
-            Dish dish = new Dish("Dish");
-            utensil.clearContents();
-        } else{
-            plate.setClean(false);
-            Dish dish = new Dish("Dish");
-            utensil.clearContents();
+        if(chef.getCurrentItem() instanceof Ingredient){
+            plateDish(chef);
+        }
+
+        if(chef.getCurrentItem() instanceof KitchenUtensil){
+            plateFromUtensil(chef);
         }
     }
 }

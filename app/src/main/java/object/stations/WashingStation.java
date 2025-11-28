@@ -4,6 +4,8 @@ import java.util.Queue;
 import java.util.LinkedList;
 
 import object.items.kitchen_utensils.OBJ_Plate;
+import entity.chef.Chef;
+import object.items.Item;
 
 public class WashingStation extends Station {
     private Queue<OBJ_Plate> dirtyPlates;
@@ -43,6 +45,7 @@ public class WashingStation extends Station {
                     plate.setClean(true);
                     cleanPlates.add(plate);
                 } catch (InterruptedException e) {
+                    e.printStackTrace();
                 } finally{
                     inProgress = false;
                 }
@@ -75,6 +78,16 @@ public class WashingStation extends Station {
     public void resumeWashing() {
         if(!dirtyPlates.isEmpty() && !inProgress){
             startWashing();
+        }
+    }
+
+    @Override
+    public void interact(Chef chef){
+        Item currentItem = chef.getCurrentItem();
+
+        if(currentItem instanceof OBJ_Plate){
+            OBJ_Plate plate = (OBJ_Plate) currentItem;
+            addDirtyPlates(plate);
         }
     }
 }

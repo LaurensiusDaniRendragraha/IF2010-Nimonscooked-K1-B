@@ -6,13 +6,14 @@ import java.io.IOException;
 
 import javax.imageio.ImageIO;
 
-import object.GameObject;
+import object.stations.Station;
+import entity.chef.Chef;
 import object.items.kitchen_utensils.KitchenUtensil;
 import object.items.ingredients.Cookable;
 import object.items.ingredients.Ingredient;
 import object.items.ingredients.IngredientState;
 
-public class CookingStation extends GameObject{
+public class CookingStation extends Station {
     
     public CookingStation(int pilihan) {
         super.name = "Cooking Station";
@@ -49,15 +50,23 @@ public class CookingStation extends GameObject{
         this.utensil = utensil;
     }
 
-    public void interact(Ingredient ingredient) {
-        if(this.utensil == null) {
+    @Override
+    public void interact(Chef chef) {
+        if(chef.getCurrentItem() == null) {
             return;                 //ga bisa masak kalo ga ada alat masak di cooking station;
         }
 
-        if(ingredient instanceof Cookable) {
-            this.currentIngredient = ingredient;
-            this.cookingStartTime = System.currentTimeMillis();     //simpen waktu start memasak
-            ingredient.setIngredientState(IngredientState.COOKING); //status cooking dulu
+        if(chef.getCurrentItem() instanceof KitchenUtensil){
+            this.utensil = (KitchenUtensil) chef.getCurrentItem();
+        }
+
+        if(chef.getCurrentItem() instanceof Ingredient && this.utensil != null) {
+            Ingredient ingredient = (Ingredient) chef.getCurrentItem();
+            if(ingredient instanceof Cookable){
+                this.currentIngredient = ingredient;
+                this.cookingStartTime = System.currentTimeMillis();     //simpen waktu start memasak
+                ingredient.setIngredientState(IngredientState.COOKING); //status cooking dulu
+            }
         }
     }
 
