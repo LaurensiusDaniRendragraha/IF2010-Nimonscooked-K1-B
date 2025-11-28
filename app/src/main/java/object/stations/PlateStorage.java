@@ -2,10 +2,10 @@ package object.stations;
 
 import java.util.Stack;
 
-import object.items.kitchen_utensils.Plate;
+import object.items.kitchen_utensils.OBJ_Plate;
 
 public class PlateStorage extends Station {
-    private Stack<Plate> stack;
+    private Stack<OBJ_Plate> stack;
 
     public PlateStorage() {
         super("Plate Storage");
@@ -15,22 +15,22 @@ public class PlateStorage extends Station {
 
     public void initializePlates(int numPlates) {
         for(int i = 0; i < numPlates; i++){
-            stack.push(new Plate());
+            stack.push(new OBJ_Plate());
         }
     }
 
-    public Plate takePlate() {
+    public OBJ_Plate takePlate() {
         if(stack.isEmpty()){
             return null;
         }
 
-        Plate top = stack.peek();
+        OBJ_Plate top = stack.peek();
         if(!top.isClean()){
             return null;
         }
     }
 
-    public void addPlate(Plate dirtyPlate) {
+    public void addPlate(OBJ_Plate dirtyPlate) {
         stack.push(dirtyPlate);
     }
 }

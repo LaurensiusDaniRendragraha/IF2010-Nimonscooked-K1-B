@@ -9,11 +9,11 @@ import javax.imageio.ImageIO;
 
 import object.GameObject;
 import object.items.Item;
-import object.items.Plate;
+import object.items.kitchen_utensils.OBJ_Plate;
 import object.items.ingredients.Ingredient;
 import object.items.ingredients.IngredientState;
 import object.items.Dish;
-import object.items.KitchenUtensil;
+import object.items.kitchen_utensils.KitchenUtensil;
 
 public class AssemblyStation extends GameObject{
     
@@ -89,18 +89,18 @@ public class AssemblyStation extends GameObject{
         super("Assembly Station");
     }
 
-    public void plateDish(Plate plate, Ingredient ingredient){
+    public void plateDish(OBJ_Plate plate, Ingredient ingredient){
         if(!plate.isClean()){
             return;
         }
 
         if(ingredient.getIngredientState() == IngredientState.RAW){
             plate.setClean(false);
-            Dish dish = new Dish("Nama??");
+            Dish dish = new Dish("Dish");
         }
     }
 
-    public void plateFromUtensil(Plate plate, KitchenUtensil utensil){
+    public void plateFromUtensil(OBJ_Plate plate, KitchenUtensil utensil){
         if(!plate.isClean()){
             return;
         }
@@ -112,11 +112,11 @@ public class AssemblyStation extends GameObject{
         Ingredient ingredient = utensil.getContents().iterator().next();    //ambil inrgedient pertama
         if(ingredient.getIngredientState() == IngredientState.COOKED){
             plate.setClean(false);
-            Dish dish = new Dish("Nama??");
+            Dish dish = new Dish("Dish");
             utensil.clearContents();
         } else{
             plate.setClean(false);
-            Dish dish = new Dish("Nama??");
+            Dish dish = new Dish("Dish");
             utensil.clearContents();
         }
     }

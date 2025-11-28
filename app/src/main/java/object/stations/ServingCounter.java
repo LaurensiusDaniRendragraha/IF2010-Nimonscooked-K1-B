@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.ArrayList;
 
 import object.items.Dish;
-import object.items.kitchen_utensils.Plate;
-import sun.util.logging.PlatformLogger;
+import object.items.kitchen_utensils.OBJ_Plate;
+import order.Order;
 
 public class ServingCounter extends Station {
     private List<Order> activeOrders;

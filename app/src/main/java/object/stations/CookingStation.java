@@ -7,7 +7,7 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 
 import object.GameObject;
-import object.items.KitchenUtensil;
+import object.items.kitchen_utensils.KitchenUtensil;
 import object.items.ingredients.Cookable;
 import object.items.ingredients.Ingredient;
 import object.items.ingredients.IngredientState;

@@ -3,11 +3,11 @@ package object.stations;
 import java.util.Queue;
 import java.util.LinkedList;
 
-import object.items.Plate;
+import object.items.kitchen_utensils.OBJ_Plate;
 
 public class WashingStation extends Station {
-    private Queue<Plate> dirtyPlates;
-    private Queue<Plate> cleanPlates;
+    private Queue<OBJ_Plate> dirtyPlates;
+    private Queue<OBJ_Plate> cleanPlates;
     private boolean inProgress;
     private long washingStartTime;
 
@@ -19,7 +19,7 @@ public class WashingStation extends Station {
         this.washingStartTime = 0;
     }
 
-    public void addDirtyPlates(Plate plate) {
+    public void addDirtyPlates(OBJ_Plate plate) {
         if(plate.isClean()){
             return;
         }
@@ -32,7 +32,7 @@ public class WashingStation extends Station {
         }
 
         inProgress = true;
-        Plate plate = dirtyPlates.poll();
+        OBJ_Plate plate = dirtyPlates.poll();
         washingStartTime = System.currentTimeMillis();
 
         new Thread(new Runnable() {
@@ -59,7 +59,7 @@ public class WashingStation extends Station {
         long washTime = currentTime - washingStartTime;
 
         if(washTime >= 3000) {
-            Plate plate = dirtyPlates.peek();
+            OBJ_Plate plate = dirtyPlates.peek();
             plate.setClean(true);
             cleanPlates.add(plate);
             inProgress = false;
