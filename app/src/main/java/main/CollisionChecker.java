@@ -69,8 +69,124 @@ public class CollisionChecker {
 
         int index = 999;
 
-        for (int i = 0; i < gp.obj.length; i++) {
-            if (gp.obj[i] != null) {
+        // Loop ke array STATIONS
+        for (int i = 0; i < gp.stations.length; i++) {
+            if (gp.stations[i] != null) {
+
+                // Get entity's solid area position
+                entity.solidArea.x = entity.x + entity.solidArea.x; 
+                entity.solidArea.y = entity.y + entity.solidArea.y; 
+
+                // Get the STATION'S solid area position
+                gp.stations[i].solidArea.x = gp.stations[i].screenX + gp.stations[i].solidArea.x;
+                gp.stations[i].solidArea.y = gp.stations[i].screenY + gp.stations[i].solidArea.y;
+
+                switch (entity.direction) {
+                    case "up":
+                        entity.solidArea.y -= entity.speed;
+                        if (entity.solidArea.intersects(gp.stations[i].solidArea)) { 
+                            // System.out.println("up collision!");
+                            if (gp.stations[i].collision == true) {
+                                entity.collisionOn = true;
+                            }
+                            if (chef == true) { 
+                                index = i;
+                            }
+                        }
+                        break;
+                    case "down":
+                        entity.solidArea.y += entity.speed;
+                        if (entity.solidArea.intersects(gp.stations[i].solidArea)) { 
+                            // System.out.println("down collision!");
+                            if (gp.stations[i].collision == true) {
+                                entity.collisionOn = true;
+                            }
+                            if (chef == true) {
+                                index = i;
+                            }
+                        }
+                        break;
+                    case "left":
+                        entity.solidArea.x -= entity.speed;
+                        if (entity.solidArea.intersects(gp.stations[i].solidArea)) { 
+                            // System.out.println("left collision!");
+                            if (gp.stations[i].collision == true) {
+                                entity.collisionOn = true;
+                            }
+                            if (chef == true) {
+                                index = i;
+                            }
+                        }
+                        break;
+                    case "right":
+                        entity.solidArea.x += entity.speed;
+                        if (entity.solidArea.intersects(gp.stations[i].solidArea)) { 
+                            // System.out.println("right collision!");
+                            if (gp.stations[i].collision == true) {
+                                entity.collisionOn = true;
+                            }
+                            if (chef == true) {
+                                index = i;
+                            }
+                        }
+                        break;
+                }
+
+                // Reset solidArea defaults
+                entity.solidArea.x = entity.solidAreaDefaultX;
+                entity.solidArea.y = entity.solidAreaDefaultY;
+                gp.stations[i].solidArea.x = gp.stations[i].solidAreaDefaultX;
+                gp.stations[i].solidArea.y = gp.stations[i].solidAreaDefaultY;
+            }
+        }
+
+        // jadi kalau ni method return index = 999, maka ia tidak menyentuh object apapun
+        // tapi kalau bukan 999, berarti index yang di return adalah index ke object yang di sentuh di array obj[] di GamePanel
+        return index;
+    }
+
+    // Cek tabrakan dengan Entity lain (Chef vs Chef)
+    public int checkEntity(Entity entity, Entity[] targets) {
+        int index = 999;
+
+        for (int i = 0; i < targets.length; i++) {
+            if (targets[i] != null && targets[i] != entity) { // Jangan cek diri sendiri
+
+                // Get entity solid area position
+                entity.solidArea.x = entity.x + entity.solidArea.x;
+                entity.solidArea.y = entity.y + entity.solidArea.y;
+
+                // Get target solid area position
+                targets[i].solidArea.x = targets[i].x + targets[i].solidArea.x;
+                targets[i].solidArea.y = targets[i].y + targets[i].solidArea.y;
+
+                switch (entity.direction) {
+                    case "up": entity.solidArea.y -= entity.speed; break;
+                    case "down": entity.solidArea.y += entity.speed; break;
+                    case "left": entity.solidArea.x -= entity.speed; break;
+                    case "right": entity.solidArea.x += entity.speed; break;
+                }
+
+                if (entity.solidArea.intersects(targets[i].solidArea)) {
+                    entity.collisionOn = true;
+                    index = i;
+                }
+
+                // Reset
+                entity.solidArea.x = entity.solidAreaDefaultX;
+                entity.solidArea.y = entity.solidAreaDefaultY;
+                targets[i].solidArea.x = targets[i].solidAreaDefaultX;
+                targets[i].solidArea.y = targets[i].solidAreaDefaultY;
+            }
+        }
+        return index;
+    }
+}
+
+
+/*
+for (int i = 0; i < gp.obj.length; i++) {
+            if (gp.stations[i] != null) {
 
                 // Get entity's solid area position
                 entity.solidArea.x = entity.x + entity.solidArea.x; // This entity.solidArea.x is the boundary box for the rectangle's x
@@ -138,9 +254,4 @@ public class CollisionChecker {
                 gp.obj[i].solidArea.y = gp.obj[i].solidAreaDefaultY;
             }
         }
-
-        // jadi kalau ni method return index = 999, maka ia tidak menyentuh object apapun
-        // tapi kalau bukan 999, berarti index yang di return adalah index ke object yang di sentuh di array obj[] di GamePanel
-        return index;
-    }
-}
+*/

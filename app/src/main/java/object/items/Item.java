@@ -3,10 +3,11 @@ package object.items;
 import object.GameObject;
 
 public abstract class Item extends GameObject {
-    private String name;
+    // Items might have specific attributes like if they are burnt
+    public boolean isHeld = false; 
 
     public Item (String name) {
-        this.name = name;
+        super.name = name;
     }
 
     public String getName() {

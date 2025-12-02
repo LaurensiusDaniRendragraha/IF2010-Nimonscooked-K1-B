@@ -15,10 +15,10 @@ public class Sound {
 
     public Sound() {
 
-        this.soundURL[0] = getClass().getResource("res/sound/test.wav");
-        this.soundURL[1] = getClass().getResource("res/sound/test.wav");
-        this.soundURL[2] = getClass().getResource("res/sound/test.wav");
-        this.soundURL[3] = getClass().getResource("res/sound/test.wav");
+        this.soundURL[0] = getClass().getResource("/sound/map1_sound.wav");
+        this.soundURL[1] = getClass().getResource("/sound/testing.wav");
+        this.soundURL[2] = getClass().getResource("/sound/testing.wav");
+        this.soundURL[3] = getClass().getResource("/sound/testing.wav");
 
     }
 

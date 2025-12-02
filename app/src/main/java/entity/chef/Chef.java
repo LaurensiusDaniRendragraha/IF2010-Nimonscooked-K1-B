@@ -1,228 +1,360 @@
 package entity.chef;
 
-// import java.awt.Color;
-import java.awt.Graphics2D;
 import java.awt.Rectangle;
-import java.awt.image.BufferedImage;
-import java.io.IOException;
 
-import javax.imageio.ImageIO;
-
-import entity.Entity;
+import actions.AssemblyAction;
+import actions.CookingAction;
+import actions.CuttingAction;
+import actions.ServingAction;
+import actions.TrashAction;
+import actions.WashingAction;
 import main.GamePanel;
-import main.InputHandler;
+import object.GameObject;
+import object.items.Item;
+import object.items.ingredients.Ingredient;
+import object.items.ingredients.IngredientState;
+import object.items.kitchen_utensils.KitchenUtensil;
+import object.stations.OBJ_CookingStation;
+import object.stations.OBJ_CuttingStation;
+import object.stations.OBJ_IngredientStorage;
+import object.stations.OBJ_PlateStorage;
+import object.stations.OBJ_ServingCounter;
+import object.stations.OBJ_TrashStation;
+import object.stations.OBJ_WashingStation;
+import object.stations.Station;
 
-public class Chef extends Entity{
+public class Chef {
     
-    GamePanel gp;
-    InputHandler inputH;
+    private GamePanel gp;
 
-    int standCounter = 0;
+    // IDENTITAS CHEF (PENTING BUAT BEDAIN CHEF A n CHEF B)
+    public int id;
+    public String name;
 
-    public Chef(GamePanel gp, InputHandler inputH){
+    // DATA CHEF
+    // Inventory (1 Slot) - Ini data utama chef
+    public Item heldItem = null; 
+    
+    // BUSY STATE (kalo kata gpt pake volatile agar thread-safe, idk)
+    public volatile boolean isBusy = false;
 
-        super(gp);
-        this.inputH = inputH;
-
-        // ini masih tentatif berubah dan mungkin bisa jadi memang berubah karena 
-        // ini tuh tergantung banget kita set nya berapa
-        // Dan juga ini tuh untuk nge set bounding box si chefnya aja sih
-        solidArea = new Rectangle();
-        solidArea.x = 8;
-        solidArea.y = 16;
-        solidAreaDefaultX = solidArea.x;
-        solidAreaDefaultY = solidArea.y;
-        solidArea.width = 32;
-        solidArea.height = 32;
-        
-        // ini untuk nge set lokasi si chef nya bakal spawn di mana, tentunya nanti 
-        // bakal ada 2 chef gitu ya jadi perlu di pikirin lagi ini
-        setDefaultValues();
-
-        // ini untuk nge set semua image animasi nya, jadi 
-        // tiap sprite itu di set menggunakan method ini
-        getChefImage();
+    public Chef(GamePanel gp, int id, String name) {
+        this.gp = gp;
+        this.id = id;
+        this.name = name;
     }
 
-    public void setDefaultValues() {
-        
-        super.x = gp.tileSize * 8; // untuk chef2 itu gp.tileSize * 8 // 6
-        super.y = gp.tileSize * 5; // untuk chef2 itu gp.tileSize * 5 // 2
-        super.speed = 4;
-        super.direction = "down";
+    // Getter & Setter buat item di inventory chef
+    public Item getHeldItem() { 
+        return heldItem; 
+    }
+    public void setHeldItem(Item item) { 
+        this.heldItem = item; 
     }
 
-    public void getChefImage() {
+    public void throwItem(String direction, int chefX, int chefY) {
+        // 1. Validasi: Harus pegang item
+        if (heldItem == null) {
+            return;
+        }
 
-        try {
-            
-            super.upIdle = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_up_idle.png"));
-            super.up1 = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_up_walk1.png"));
-            super.up2 = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_up_walk2.png"));
-            super.downIdle = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_down_idle.png"));
-            super.down1 = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_down_walk1.png"));
-            super.down2 = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_down_walk2.png"));
-            super.leftIdle = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_left_idle.png"));
-            super.left1 = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_left_walk1.png"));
-            super.left2 = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_left_walk2.png"));
-            super.rightIdle = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_right_idle.png"));
-            super.right1 = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_right_walk1.png"));
-            super.right2 = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_right_walk2.png"));
-        } catch (IOException e) {
-            e.printStackTrace();
+        // 2. Validasi: Harus Ingredient ATAU KitchenUtensil, ya emang cuman ada itu sih but still
+        boolean isIngredient = heldItem instanceof Ingredient;
+        boolean isUtensil = heldItem instanceof KitchenUtensil;
+
+        if (!isIngredient && !isUtensil) {
+            System.out.println("Cannot throw this item!");
+            return;
+        }
+
+        // 2. Validasi State (Hanya untuk Ingredient)
+        // Kalau Utensil (Panci/Piring), kita izinkan lempar bebas (walaupun ada isinya)
+        if (isIngredient) {
+            Ingredient ing = (Ingredient) heldItem;
+            if (ing.getIngredientState() == IngredientState.COOKED || ing.getIngredientState() == IngredientState.BURNED) {
+                System.out.println("Cannot throw cooked food directly!");
+                return;
+            }
+        }
+
+        // 4. Hitung Target Posisi (2 Tile ke depan)
+        int tileDistance = gp.tileSize;
+        
+        // Cek Tile 1 (Depan Muka)
+        int tile1X = chefX;
+        int tile1Y = chefY;
+        
+        // Cek Tile 2 (Jarak Jauh)
+        int tile2X = chefX;
+        int tile2Y = chefY;
+
+        
+        switch (direction) {
+            case "up":    tile1Y -= tileDistance; tile2Y -= (tileDistance * 2); break;
+            case "down":  tile1Y += tileDistance; tile2Y += (tileDistance * 2); break;
+            case "left":  tile1X -= tileDistance; tile2X -= (tileDistance * 2); break;
+            case "right": tile1X += tileDistance; tile2X += (tileDistance * 2); break;
+        }
+
+        // 1. Cek Station di Tile 1 (Jarak Dekat)
+        int stationIndex1 = getStationIndexAt(tile1X, tile1Y);
+        if (stationIndex1 != -1) {
+            // Ada station di depan muka! Lempar ke sini.
+            tryThrowToStation(stationIndex1);
+            return;
+        }
+
+        // 2. Cek Tembok di Tile 1
+        if (isWall(tile1X, tile1Y)) {
+            // Nabrak tembok jarak dekat -> Jatuh di kaki sendiri
+            dropToFloor(chefX, chefY, isIngredient, isUtensil);
+            return;
+        }
+
+        // 3. Cek Station di Tile 2 (Jarak Jauh)
+        // (Hanya sampai sini kalau Tile 1 kosong dan bukan tembok)
+        int stationIndex2 = getStationIndexAt(tile2X, tile2Y);
+        if (stationIndex2 != -1) {
+            tryThrowToStation(stationIndex2);
+            return;
+        }
+
+        // 4. Cek Tembok di Tile 2
+        if (isWall(tile2X, tile2Y)) {
+            // Nabrak tembok jarak jauh -> Jatuh di Tile 1
+            dropToFloor(tile1X, tile1Y, isIngredient, isUtensil);
+            return;
+        }
+
+        // 5. Tidak ada halangan -> Jatuh di Tile 2 (Max Range)
+        dropToFloor(tile2X, tile2Y, isIngredient, isUtensil);
+    }
+
+    // Helper untuk melempar ke station
+    private void tryThrowToStation(int index) {
+        Station s = gp.stations[index];
+        if (s.itemOnTop == null) {
+            s.itemOnTop = heldItem;
+            this.heldItem = null;
+            System.out.println("Threw item onto Station!");
+        } else {
+            System.out.println("Station occupied!");
         }
     }
 
-    // method ini untuk update perilaku si chef sih, jadi semua logic si chef bakal 
-    // ngapain ketika berinteraksi dengan tile ini atau object ini ada di method ini
-    public void update() {
+    // Helper untuk menjatuhkan ke lantai
+    private void dropToFloor(int x, int y, boolean isIng, boolean isUt) {
+        heldItem.screenX = x;
+        heldItem.screenY = y;
         
-        if (inputH.upPressed || inputH.downPressed || inputH.leftPressed || inputH.rightPressed) {
-            if (inputH.upPressed == true) {
-                super.direction = "up";
-            }
-            else if (inputH.downPressed == true) {
-                super.direction = "down";
-            }
-            else if (inputH.leftPressed == true) {
-                super.direction = "left";
-            }
-            else if (inputH.rightPressed == true) {
-                super.direction = "right";
-            }
-            
-            // CHECK TILE COLLISION
-            collisionOn = false;
-            gp.cChecker.checkTile(this);
-
-            // CHECK OBJECT COLLISION
-            int objIndex = gp.cChecker.checkObject(this, true);
-            pickUpObject(objIndex);
-
-            // IF COLLISION IS FALSE, CHEF CAN MOVE 
-            if (collisionOn == false) {
-
-                switch (direction) {
-                    case "up": super.y -= super.speed; break;
-                    case "down": super.y += super.speed; break;
-                    case "left": super.x -= super.speed; break;
-                    case "right": super.x += super.speed; break;
-                }
-            }
-
-            // Animate walking
-            super.spriteCounter++;
-            if (super.spriteCounter > 15) {
-                if (super.spriteNum == 2) {
-                    super.spriteNum = 3;
-                }
-                else {
-                    super.spriteNum = 2;
-                }
-                super.spriteCounter = 0;
+        if (isIng) {
+            gp.activeIngredients.add((Ingredient) heldItem);
+        } else if (isUt) {
+            if (!gp.utensils.contains((KitchenUtensil) heldItem)) {
+                gp.utensils.add((KitchenUtensil) heldItem);
             }
         }
-        else { // If no button is pressed then reset to idle frame
-            
-            this.standCounter++;
-
-            if (standCounter == 35) {
-                super.spriteNum = 1;
-                this.standCounter = 0;
-            }
-
-        }
+        this.heldItem = null;
+        System.out.println("Threw item to floor!");
     }
 
-    // ini method khusus untuk pickUpObject tapi logic kode nya bisa di
-    // pakai untuk action chef lainnya, seperti drop Item, throw item
-    public void pickUpObject(int i) {
-        // jika index 999, maka chef tidak menyentuh object apapun.
-        // jika index bukan 999, maka chef menyentuh object dan
-        // index menyatakan object apa yang disentuh (index adalah key 
-        // untuk akses jenis object apa yang di sentuh di array obj[] pada GamePanel class)
+    // Helper: Cek apakah koordinat tersebut adalah Tembok
+    private boolean isWall(int x, int y) {
+        int col = x / gp.tileSize;
+        int row = y / gp.tileSize;
+        
+        if (col < 0 || col >= gp.maxScreenCol || row < 0 || row >= gp.maxScreenRow) return true;
+
+        int tileNum = gp.tileM.mapTileNum[col][row];
+        return gp.tileM.tiles[tileNum].collision;
+    }
+
+    // Helper: Cek apakah ada Station di koordinat tersebut
+    private int getStationIndexAt(int x, int y) {
+        // Kita pakai hitbox sederhana (titik tengah tile)
+        int centerX = x + gp.tileSize/2;
+        int centerY = y + gp.tileSize/2;
+
+        for (int i = 0; i < gp.stations.length; i++) {
+            if (gp.stations[i] != null) {
+                Station s = gp.stations[i];
+                // Cek apakah titik target ada di dalam area solid station
+                if (centerX > s.screenX && centerX < s.screenX + gp.tileSize &&
+                    centerY > s.screenY && centerY < s.screenY + gp.tileSize) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    // --- MULTITHREADING HELPER ---
+    // Method ini dipanggil oleh Action (Cutting/Washing)
+    public void startBusyTask(Runnable task) {
+        if (isBusy) return; // Jangan tumpuk task
+
+        // Jalankan task di Thread baru
+        Thread taskThread = new Thread(() -> {
+            this.isBusy = true;
+            System.out.println(this.name + " started working...");
+            
+            try {
+                task.run(); // Jalankan logika aksi (misal: sleep 3 detik)
+            } catch (Exception e) {
+                e.printStackTrace();
+            } finally {
+                this.isBusy = false;
+                System.out.println(this.name + " finished working.");
+            }
+        });
+        
+        taskThread.start();
+    }
+    
+    // --- LOGIC INTERAKSI ---
+    // Method ini dipanggil oleh ChefUI ketika tombol aksi ditekan
+    public void interact(int i, int chefX, int chefY, String direction) {
+        
+        // 1. INTERAKSI DENGAN STATION (Index valid)
+        // Jika tidak ada object di depan (index 999), return
         if (i != 999) {
-
-            String objectName = gp.obj[i].name;
-            switch (objectName) {
-                case "Cooking Station":
-                    // harusnya ini manggil method interaksi dengan CookingStatin
-                    // cth: CookingStation.interact(this) jadi nanti di CookingStation nya, 
-                    // method interact nya bakal gini harusnya (bebas sih dia mau void, atau 
-                    // return sesuatu, atur2 aja, ini cuman contoh): void interact (Chef chef)
-                    // ato ga void interact (Chef chef) 
-                    // nanti penamaan Class Chef diubah menjadi Chef sih kayaknya
-
-                    // oh ya btw, hrusnya CookingStation tuh extends abstract class 
-                    // Stations/abstract class GameObject/implements interface Stations, 
-                    // Sesuai kesepakatan kelompok aja
-                    break;
+            GameObject obj = gp.stations[i];
             
-                default:
-                    break;
+            // Pastikan object yang diinteraksi adalah Station (Container)
+            if (obj instanceof Station) {
+                Station station = (Station) obj;
+
+                // --- A. PRIORITY ACTIONS (Butuh Class Action Khusus) ---
+                // Cek apakah station ini memicu aksi spesial?
+
+                // 1. Cooking
+                if (station instanceof OBJ_CookingStation) {
+                    if (new CookingAction(gp, this, station).execute()) return;
+                }
+                // 2. Cutting (Busy State handled by return true in Action)
+                if (station instanceof OBJ_CuttingStation) {
+                    if (new CuttingAction(gp, this, station).execute()) return;
+                }
+                // 3. Washing (Busy State handled by return true in Action)
+                if (station instanceof OBJ_WashingStation) {
+                    if (new WashingAction(gp, this, station).execute()) return;
+                }
+                // 4. Serving
+                if (station instanceof OBJ_ServingCounter) {
+                    if (new ServingAction(gp, this, station).execute()) return;
+                }
+                // 5. Trash
+                if (station instanceof OBJ_TrashStation) {
+                    if (new TrashAction(gp, this, station).execute()) return;
+                }
+                // 6. Assembly / General Place
+                if (new AssemblyAction(gp, this, station).execute()) return;
+                
+                // --- B. BASIC INTERACTION (Ambil/Taruh Biasa) ---
+                // Jika tidak ada aksi spesial yang terjadi, lakukan logika dasar
+                handlePickUpOrDrop(station);
+            }
+        }
+
+        // KASUS 2: INTERAKSI DENGAN LANTAI (Floor Pickup)
+        // Jika tidak ada station (i == 999) DAN tangan kosong
+        if (i == 999 && heldItem == null) {
+            tryPickUpFromFloor(chefX, chefY, direction);
+        }
+    }
+
+    // METHOD KHUSUS LOGIKA AMBIL/TARUH SEDERHANA
+    private void handlePickUpOrDrop(Station station) {
+        
+        // 1. Plate Storage (Hanya bisa ambil)
+        if (station instanceof OBJ_PlateStorage) {
+            OBJ_PlateStorage ps = (OBJ_PlateStorage) station;
+            if (heldItem == null) {
+                heldItem = ps.takePlate();
+                if (heldItem != null) {
+                    System.out.println("Took a plate");
+                }
+            }
+            return; // Selesai
+        }
+
+        // 2. Ingredient Storage (Hanya bisa ambil)
+        if (station instanceof OBJ_IngredientStorage) {
+            if (heldItem == null) {
+                heldItem = ((OBJ_IngredientStorage)station).getIngredient();
+                System.out.println("Took ingredient");
+            }
+            return; // Selesai
+        }
+
+        // 3. General Pick Up (Meja Biasa)
+        // Syarat: Tangan kosong & Meja ada barang
+        if (heldItem == null && station.itemOnTop != null) {
+            this.heldItem = station.itemOnTop;
+            station.itemOnTop = null;
+            System.out.println("Picked up " + heldItem.name);
+        }
+        
+        // 4. General Drop (Meja Biasa)
+        // Syarat: Tangan ada barang & Meja kosong
+        else if (heldItem != null && station.itemOnTop == null) {
+            station.itemOnTop = heldItem;
+            this.heldItem = null;
+            System.out.println("Dropped " + station.itemOnTop.name);
+        }
+    }
+
+    // Method Baru: Mencari item di lantai (Cek Collision dengan Badan Chef)
+    private void tryPickUpFromFloor(int chefX, int chefY, String direction) {
+        
+        // 1. Buat Area Pickup di Sekitar Badan Chef
+        // Kita pakai hitbox chef saat ini, tapi sedikit diperbesar agar lebih mudah mengambil
+        int reach = 10; // Jarak jangkauan tambahan (pixel)
+        Rectangle pickupArea = new Rectangle(
+            chefX - reach, 
+            chefY - reach, 
+            gp.tileSize + (reach * 2), 
+            gp.tileSize + (reach * 2)
+        );
+
+        // 2. Cek Ingredients di Lantai
+        for (int k = 0; k < gp.activeIngredients.size(); k++) {
+            Ingredient ing = gp.activeIngredients.get(k);
+            if (ing != null) {
+                // Buat hitbox item
+                Rectangle itemArea = new Rectangle(ing.screenX, ing.screenY, gp.tileSize, gp.tileSize);
+
+                // LOGIC BARU: Jika area chef BERSENTUHAN dengan area item
+                if (pickupArea.intersects(itemArea)) {
+                    // KETEMU! Ambil item
+                    this.heldItem = ing;
+                    gp.activeIngredients.remove(k); 
+                    System.out.println("Picked up " + ing.name + " from floor (Collision).");
+                    return;
+                }
+            }
+        }
+
+        // 3. Cek Utensils di Lantai (Panci/Piring)
+        for (int k = 0; k < gp.utensils.size(); k++) {
+            KitchenUtensil ut = gp.utensils.get(k);
+            
+            // Validasi: Pastikan tidak sedang dipegang atau di station
+            boolean isHeld = (gp.chef1.heldItem == ut || gp.chef2.heldItem == ut);
+            boolean isOnStation = false;
+            for(Station s : gp.stations) {
+                if(s != null && s.itemOnTop == ut) { isOnStation = true; break; }
+            }
+
+            if (ut != null && !isHeld && !isOnStation) {
+                Rectangle itemArea = new Rectangle(ut.screenX, ut.screenY, gp.tileSize, gp.tileSize);
+
+                if (pickupArea.intersects(itemArea)) {
+                    this.heldItem = ut;
+                    System.out.println("Picked up " + ut.name + " from floor (Collision).");
+                    return;
+                }
             }
         }
     }
-
-    // method ini basically untuk menentukan di tiap frame, 
-    // image apa dari sprite apa yang bakal di draw ke screen. 
-    public void draw(Graphics2D g2){
-
-        // g2.setColor(Color.white);
-
-        // g2.fillRect(super.x, super.y, gp.tileSize, gp.tileSize);
-        
-        BufferedImage image = null;
-
-        switch (super.direction) {
-            case "up":
-                if (super.spriteNum == 1) {
-                    image = super.upIdle;
-                }
-                if (super.spriteNum == 2) {
-                    image = super.up1;
-                }
-                if (super.spriteNum == 3) {
-                    image = super.up2;
-                }
-                break;
-            case "down":
-                if (super.spriteNum == 1) {
-                    image = super.downIdle;
-                }
-                if (super.spriteNum == 2) {
-                    image = super.down1;
-                }
-                if (super.spriteNum == 3) {
-                    image = super.down2;
-                }    
-                break;
-            case "left":
-                if (super.spriteNum == 1) {
-                    image = super.leftIdle;
-                }
-                if (super.spriteNum == 2) {
-                    image = super.left1;
-                }
-                if (super.spriteNum == 3) {
-                    image = super.left2;
-                }
-                break;
-            case "right":
-                if (super.spriteNum == 1) {
-                    image = super.rightIdle;
-                }
-                if (super.spriteNum == 2) {
-                    image = super.right1;
-                }
-                if (super.spriteNum == 3) {
-                    image = super.right2;
-                }
-                break;
-        }
-
-        g2.drawImage(image, super.x, super.y, gp.tileSize, gp.tileSize, null);
-
-    }
-
 }
