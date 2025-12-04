@@ -85,9 +85,18 @@ public class WashingStation extends Station {
     public void interact(Chef chef){
         Item currentItem = chef.getCurrentItem();
 
-        if(currentItem instanceof OBJ_Plate){
+        if (currentItem instanceof OBJ_Plate) {
             OBJ_Plate plate = (OBJ_Plate) currentItem;
-            addDirtyPlates(plate);
+            if (!plate.isClean()) {
+                addDirtyPlates(plate);
+                chef.setCurrentItem(null);
+                startWashing();
+            }
+            return;
+        }
+        if (currentItem == null && !cleanPlates.isEmpty()) {
+            OBJ_Plate cleanPlate = cleanPlates.poll();
+            chef.setCurrentItem(cleanPlate);
         }
     }
 }

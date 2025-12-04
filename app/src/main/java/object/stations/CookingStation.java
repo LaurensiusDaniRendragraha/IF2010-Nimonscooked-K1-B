@@ -52,20 +52,29 @@ public class CookingStation extends Station {
 
     @Override
     public void interact(Chef chef) {
-        if(chef.getCurrentItem() == null) {
-            return;                 //ga bisa masak kalo ga ada alat masak di cooking station;
+    if (chef.getCurrentItem() == null) {
+        if (this.utensil != null) {
+            chef.setCurrentItem(this.utensil);
+            this.utensil = null;
+            }
+            return;
         }
 
-        if(chef.getCurrentItem() instanceof KitchenUtensil){
+    if (chef.getCurrentItem() instanceof KitchenUtensil) {
+        if (this.utensil == null) {
             this.utensil = (KitchenUtensil) chef.getCurrentItem();
+            chef.setCurrentItem(null);
+            }
+        return;
         }
 
-        if(chef.getCurrentItem() instanceof Ingredient && this.utensil != null) {
-            Ingredient ingredient = (Ingredient) chef.getCurrentItem();
-            if(ingredient instanceof Cookable){
-                this.currentIngredient = ingredient;
-                this.cookingStartTime = System.currentTimeMillis();     //simpen waktu start memasak
-                ingredient.setIngredientState(IngredientState.COOKING); //status cooking dulu
+    if (chef.getCurrentItem() instanceof Ingredient && this.utensil != null) {
+        Ingredient ingredient = (Ingredient) chef.getCurrentItem();
+        if (ingredient instanceof Cookable) {
+            this.currentIngredient = ingredient;
+            this.cookingStartTime = System.currentTimeMillis();
+            ingredient.setIngredientState(IngredientState.COOKING);
+            chef.setCurrentItem(null);
             }
         }
     }

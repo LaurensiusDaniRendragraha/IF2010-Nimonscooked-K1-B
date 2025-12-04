@@ -25,6 +25,7 @@ public class Chef extends Entity{
     public Chef(GamePanel gp, InputHandler inputH){
 
         super(gp);
+        this.gp = gp;
         this.inputH = inputH;
 
         // ini masih tentatif berubah dan mungkin bisa jadi memang berubah karena 
@@ -98,10 +99,6 @@ public class Chef extends Entity{
             collisionOn = false;
             gp.cChecker.checkTile(this);
 
-            // CHECK OBJECT COLLISION
-            int objIndex = gp.cChecker.checkObject(this, true);
-            pickUpObject(objIndex);
-
             // IF COLLISION IS FALSE, CHEF CAN MOVE 
             if (collisionOn == false) {
 
@@ -135,6 +132,15 @@ public class Chef extends Entity{
             }
 
         }
+        if (inputH.actionPressed) {
+            int objIndex = gp.cChecker.checkObject(this, true);
+            pickUpObject(objIndex);
+            inputH.actionPressed = false;
+
+            // OPTIONAL:
+            // inputH.actionPressed = false; // kalau mau one-tap (tidak repeat setiap frame)
+        }
+        
     }
 
     // ambil info inventori chef (apa yang dipegang chef)
@@ -155,27 +161,33 @@ public class Chef extends Entity{
         // index menyatakan object apa yang disentuh (index adalah key 
         // untuk akses jenis object apa yang di sentuh di array obj[] pada GamePanel class)
         if (i != 999) {
+            GameObject object = gp.obj[i];
 
-            String objectName = gp.obj[i].name;
-            switch (objectName) {
-                case "Cooking Station":
-                    // harusnya ini manggil method interaksi dengan CookingStatin
-                    // cth: CookingStation.interact(this) jadi nanti di CookingStation nya, 
-                    // method interact nya bakal gini harusnya (bebas sih dia mau void, atau 
-                    // return sesuatu, atur2 aja, ini cuman contoh): void interact (Chef chef)
-                    // ato ga void interact (Chef chef) 
-                    // nanti penamaan Class Chef diubah menjadi Chef sih kayaknya
-
-                    // oh ya btw, hrusnya CookingStation tuh extends abstract class 
-                    // Stations/abstract class GameObject/implements interface Stations, 
-                    // Sesuai kesepakatan kelompok aja
-                    break;
-            
-                default:
-                    break;
+            if (object instanceof object.stations.Station) {
+            object.stations.Station station = (object.stations.Station) object;
+            station.interact(this);
+            return;
             }
+            // String objectName = gp.obj[i].name;
+            // switch (objectName) {
+            //     case "Cooking Station":
+            //         // harusnya ini manggil method interaksi dengan CookingStatin
+            //         // cth: CookingStation.interact(this) jadi nanti di CookingStation nya, 
+            //         // method interact nya bakal gini harusnya (bebas sih dia mau void, atau 
+            //         // return sesuatu, atur2 aja, ini cuman contoh): void interact (Chef chef)
+            //         // ato ga void interact (Chef chef) 
+            //         // nanti penamaan Class Chef diubah menjadi Chef sih kayaknya
+
+            //         // oh ya btw, hrusnya CookingStation tuh extends abstract class 
+            //         // Stations/abstract class GameObject/implements interface Stations, 
+            //         // Sesuai kesepakatan kelompok aja
+            //         break;
+            
+            //     default:
+            //         break;
         }
     }
+    
 
     // method ini basically untuk menentukan di tiap frame, 
     // image apa dari sprite apa yang bakal di draw ke screen. 

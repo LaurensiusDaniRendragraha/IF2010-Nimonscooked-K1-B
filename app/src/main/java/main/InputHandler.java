@@ -8,7 +8,7 @@ import java.awt.event.KeyListener;
 
 public class InputHandler implements KeyListener{
 
-    public boolean upPressed, downPressed, leftPressed, rightPressed;
+    public boolean upPressed, downPressed, leftPressed, rightPressed, actionPressed;
 
     @Override
     public void keyTyped(KeyEvent e) {
@@ -34,6 +34,9 @@ public class InputHandler implements KeyListener{
             case KeyEvent.VK_D:
                 rightPressed = true;
                 break;
+            case KeyEvent.VK_E:
+                actionPressed = true;
+                break;
             default:
                 break;
         }
@@ -55,6 +58,9 @@ public class InputHandler implements KeyListener{
                 break;
             case KeyEvent.VK_D:
                 rightPressed = false;
+                break;
+            case KeyEvent.VK_E:
+                actionPressed = false;
                 break;
             default:
                 break;

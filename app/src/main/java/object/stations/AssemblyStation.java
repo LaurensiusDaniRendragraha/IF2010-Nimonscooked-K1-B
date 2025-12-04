@@ -92,6 +92,7 @@ public class AssemblyStation extends Station{
 
     public void placePlate(Chef chef, OBJ_Plate plate){
         this.storedItem = plate;
+        chef.setCurrentItem(null);
     }
 
     public void plateDish(Chef chef){
@@ -108,6 +109,8 @@ public class AssemblyStation extends Station{
                     plate.setClean(false);
                     Dish dish = new Dish("Dish");
                     dish.addComponenet(ingredient);
+                    this.storedItem = dish;
+                    chef.setCurrentItem(null);
                 }
             }
         }
@@ -133,6 +136,7 @@ public class AssemblyStation extends Station{
                     plate.setClean(false);
                     Dish dish = new Dish("Dish");
                     dish.addComponenet(ingredient);
+                    this.storedItem = dish;
                     utensil.clearContents();
                 }
             }
@@ -143,16 +147,20 @@ public class AssemblyStation extends Station{
     public void interact(Chef chef){
         Item currentItem = chef.getCurrentItem();
 
+        if (currentItem == null) {
+            if (storedItem != null) {
+                chef.setCurrentItem(storedItem);
+                storedItem = null;
+            }
+            return;
+        }
+
         if(currentItem instanceof OBJ_Plate){
             OBJ_Plate plate = (OBJ_Plate) currentItem;
             placePlate(chef, plate);
-        }
-
-        if(chef.getCurrentItem() instanceof Ingredient){
+        } else if(currentItem instanceof Ingredient){
             plateDish(chef);
-        }
-
-        if(chef.getCurrentItem() instanceof KitchenUtensil){
+        } else if(currentItem instanceof KitchenUtensil){
             plateFromUtensil(chef);
         }
     }
