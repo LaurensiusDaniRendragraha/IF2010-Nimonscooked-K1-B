@@ -18,7 +18,14 @@ public abstract class Entity {
 
     // untuk animasi chefnya
     public BufferedImage upIdle, up1, up2, downIdle, down1, down2, leftIdle, left1, left2, rightIdle, right1, right2;
+    
+    // VARIABLE IMAGE HOLDING
+    public BufferedImage upHold, downHold, leftHold, rightHold;
+    
     public String direction;
+
+    // untuk animasi Dash chefnya
+    public BufferedImage upDash, downDash, leftDash, rightDash;
 
     // attribut ini basically cuman untuk nge bantu animasinya aja sih
     public int spriteCounter = 0;

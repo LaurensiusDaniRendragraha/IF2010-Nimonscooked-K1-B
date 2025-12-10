@@ -14,7 +14,7 @@ public class Order {
     public Order(int id, Recipe recipe, int timeLimitSeconds, int reward, int penalty) {
         this.id = id;
         this.recipe = recipe;
-        this.totalTime = timeLimitSeconds * 60; // 60 FPS
+        this.totalTime = timeLimitSeconds;
         this.timeLeft = this.totalTime;
         this.reward = reward;
         this.penalty = penalty;

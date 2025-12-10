@@ -1,36 +1,38 @@
 package object.stations;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.awt.Graphics2D;
 
+import main.GamePanel;
 import object.GameObject;
-import object.items.Item;
-import entity.chef.Chef;
+import object.items.Item; // Import Item specifically
 
 public abstract class Station extends GameObject {
-    private String name;
-    private Set<Item> currentItems;
+    
+    // STRICT TYPING: Only 'Item' subclasses can be placed here.
+    // You cannot place another Station on top of a Station.
+    public Item itemOnTop = null; 
 
     public Station(String name) {
-        this.name = name;
-        this.currentItems = new HashSet<>();
+        super.name = name;
+        super.collision = true; // Stations are solid by default
     }
 
-    public void setCurrentItem(Item item) {
-        currentItems.add(item);
-    }
+    // Override draw untuk menggambar item di atas meja
+    @Override
+    public void draw(Graphics2D g2, GamePanel gp){
+        // 1. Draw the Table (The Station itself)
+        super.draw(g2, gp); 
 
-    public Set<Item> getCurrentItems() {
-        return new HashSet<>(this.currentItems);
-    }
+        // 2. Draw the Item on Top
+        if (itemOnTop != null) {
+            // CRITICAL STEP: Snap the item's position to the station's position
+            itemOnTop.screenX = this.screenX;
+            itemOnTop.screenY = this.screenY;
 
-    public void removeItemStation(Item item) {
-        currentItems.remove(item);
+            // Call the ITEM'S draw method.
+            // This ensures that if it's a Plate, it draws the stack of burgers.
+            // If it's a Pan, it draws the meat inside.
+            itemOnTop.draw(g2, gp);
+        }
     }
-
-    public String getName() {
-        return this.name;
-    }
-
-    public abstract void interact(Chef chef);
 }

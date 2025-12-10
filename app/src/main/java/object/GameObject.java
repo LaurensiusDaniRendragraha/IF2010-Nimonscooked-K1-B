@@ -10,18 +10,24 @@ import java.awt.image.BufferedImage;
 
 import main.GamePanel;
 
-public class GameObject {
+public abstract class GameObject {
     
     public BufferedImage image;
     public String name;
-    public boolean collision = false;
+
     public int screenX, screenY;
+    public boolean collision = false;
     public Rectangle solidArea = new Rectangle(0, 0, 48, 48);
     public int solidAreaDefaultX = 0;
     public int solidAreaDefaultY = 0;
- 
+
+    public void update() {
+        // Default: Do nothing
+    } 
+
     public void draw(Graphics2D g2, GamePanel gp){
         
+        // Draw Object Utama (Station, Counter, Storage)
         g2.drawImage(this.image, this.screenX, this.screenY, gp.tileSize, gp.tileSize, null);
     }
 }
