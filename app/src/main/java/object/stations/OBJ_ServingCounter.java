@@ -89,7 +89,7 @@ public class OBJ_ServingCounter extends Station {
         super("Serving Counter");
         this.plateStorageLink = storage;
         try {
-            super.image = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/serving_counter.png"));
+            super.image = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/servingCounter/serving_counter3.png"));
         } catch (IOException e) { e.printStackTrace(); }
     }
 

@@ -17,6 +17,10 @@ import object.stations.OBJ_CookingStation;
 // import object.stations.OBJ_WashingStation;
 // import object.stations.OBJ_WashingStation_Output;
 // import object.stations.OBJ_IngredientStorage;
+import object.stations.OBJ_PlateStorage;
+import object.stations.OBJ_ServingCounter;
+import object.stations.OBJ_WashingStation;
+import object.stations.OBJ_WashingStation_Output;
 
 public class AssetManager {
     
@@ -190,34 +194,39 @@ public class AssetManager {
         gp.stations[24].screenY = 7 * gp.tileSize;
 
         // __________________WASHING STATION____________________
-        // // 1. Buat Station Cuci (Kiri)
-        // OBJ_WashingStation washS = new OBJ_WashingStation();
-        // washS.screenX = gp.tileSize * 10; // Contoh koordinat
-        // washS.screenY = gp.tileSize * 5;
-        // gp.stations[25] = washS;
+        // 1. Buat Station Cuci (Kiri)
+        OBJ_WashingStation washS = new OBJ_WashingStation();
+        washS.screenX = gp.tileSize * 1;
+        washS.screenY = gp.tileSize * 7;
+        gp.stations[25] = washS;
 
-        // // 2. Buat Station Output (Kanan)
-        // OBJ_WashingStation_Output washOut = new OBJ_WashingStation_Output();
-        // washOut.screenX = gp.tileSize * 11; // Sebelahnya
-        // washOut.screenY = gp.tileSize * 5;
-        // gp.stations[26] = washOut;
+        // 2. Buat Station Output (Kanan)
+        OBJ_WashingStation_Output washOut = new OBJ_WashingStation_Output();
+        washOut.screenX = gp.tileSize * 2; // Sebelahnya
+        washOut.screenY = gp.tileSize * 7;
+        gp.stations[26] = washOut;
 
-        // // 3. HUBUNGKAN KEDUANYA (PENTING!)
-        // washS.setOutputStation(washOut);
+        // 3. HUBUNGKAN KEDUANYA (PENTING!)
+        washS.setOutputStation(washOut);
 
         // __________________PLATE STORAGE & SERVING COUNTER____________________
 
-        // // 1. Buat Plate Storage dulu
-        // OBJ_PlateStorage pStorage = new OBJ_PlateStorage();
-        // pStorage.screenX = 13 * gp.tileSize; // Sesuaikan koordinat
-        // pStorage.screenY = 5 * gp.tileSize;
-        // gp.stations[27] = pStorage; // Index sesuaikan
+        // 1. Buat Plate Storage dulu
+        OBJ_PlateStorage pStorage = new OBJ_PlateStorage();
+        pStorage.screenX = 13 * gp.tileSize; 
+        pStorage.screenY = 2 * gp.tileSize;
+        gp.stations[27] = pStorage; 
 
-        // // 2. Buat Serving Counter dan masukkan link pStorage
-        // OBJ_ServingCounter sCounter = new OBJ_ServingCounter(pStorage);
-        // sCounter.screenX = 9 * gp.tileSize;
-        // sCounter.screenY = 0 * gp.tileSize;
-        // gp.stations[28] = sCounter;
+        // 2. Buat Serving Counter dan masukkan link pStorage
+        OBJ_ServingCounter sCounter1 = new OBJ_ServingCounter(pStorage);
+        sCounter1.screenX = 13 * gp.tileSize;
+        sCounter1.screenY = 3 * gp.tileSize;
+        gp.stations[28] = sCounter1;
+
+        OBJ_ServingCounter sCounter2 = new OBJ_ServingCounter(pStorage);
+        sCounter2.screenX = 13 * gp.tileSize;
+        sCounter2.screenY = 4 * gp.tileSize;
+        gp.stations[29] = sCounter2;
 
         // __________________INGREDIENT STORAGE____________________
         // // 1. Meat Storage

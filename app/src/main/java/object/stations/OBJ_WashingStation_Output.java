@@ -17,7 +17,7 @@ public class OBJ_WashingStation_Output extends Station {
         super("Washing Output");
         try {
             // Gunakan gambar rak piring atau visual yang beda
-            super.image = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/washing_station_clean.png")); 
+            super.image = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/washingStation/washing_station_clean.png")); 
         } catch (IOException e) { e.printStackTrace(); }
         
         this.collision = true;

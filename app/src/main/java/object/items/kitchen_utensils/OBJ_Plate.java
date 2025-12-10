@@ -18,7 +18,7 @@ public class OBJ_Plate extends KitchenUtensil {
 
         // LOAD IMAGE DEFAULT (BERSIH)
         try {
-            super.image = ImageIO.read(getClass().getResourceAsStream("/asset/itemsAsset/plate_clean.png"));
+            super.image = ImageIO.read(getClass().getResourceAsStream("/asset/kitchenUtensilAsset/plate/plate_clean.png"));
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -35,9 +35,9 @@ public class OBJ_Plate extends KitchenUtensil {
         try {
             if (isClean) {
                 this.clearContents(); // Cleaning removes all food/trash
-                super.image = ImageIO.read(getClass().getResourceAsStream("/asset/itemsAsset/plate_clean.png"));
+                super.image = ImageIO.read(getClass().getResourceAsStream("/asset/kitchenUtensilAsset/plate/plate_clean.png"));
             } else {
-                super.image = ImageIO.read(getClass().getResourceAsStream("/asset/itemsAsset/plate_dirty.png"));
+                super.image = ImageIO.read(getClass().getResourceAsStream("/asset/kitchenUtensilAsset/plate/plate_dirty.png"));
             }
         } catch (IOException e) {
             e.printStackTrace();

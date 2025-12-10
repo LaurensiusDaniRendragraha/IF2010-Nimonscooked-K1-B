@@ -122,7 +122,7 @@ public class OBJ_WashingStation extends Station {
     public OBJ_WashingStation() {
         super("Washing Station");
         try {
-            super.image = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/washing_station_dirty.png"));
+            super.image = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/washingStation/washing_station_dirty.png"));
         } catch (IOException e) { e.printStackTrace(); }
     }
 

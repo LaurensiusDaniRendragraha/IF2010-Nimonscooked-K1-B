@@ -296,7 +296,7 @@ public class Chef {
         }
         
         // 4. General Drop (Meja Biasa)
-        // Syarat: Tangan ada barang & Meja kosong
+        // Syarat: Tangan ada barang & Meja kosong & Bukan CookingStation
         else if (heldItem != null && station.itemOnTop == null) {
             station.itemOnTop = heldItem;
             this.heldItem = null;

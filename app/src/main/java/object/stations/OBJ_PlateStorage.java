@@ -64,7 +64,7 @@ public class OBJ_PlateStorage extends Station {
         initializePlates(4); // Maks 4 piring awal
         
         try {
-            super.image = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/plate_storage.png"));
+            super.image = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/plateStorage/plate_storage.png"));
         } catch (IOException e) { e.printStackTrace(); }
     }
 
@@ -130,7 +130,7 @@ public class OBJ_PlateStorage extends Station {
             // Jika kosong
             g2.setColor(Color.RED);
             g2.setFont(new Font("Arial", Font.BOLD, 10));
-            g2.drawString("EMPTY", screenX + 5, screenY + 20);
+            g2.drawString("EMPTY", screenX + 6, screenY + 27);
         }
     }
 }

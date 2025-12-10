@@ -71,7 +71,7 @@ public class OBJ_IngredientStorage extends Station {
         // LOGIC LOAD GAMBAR DINAMIS
         // Akan mencari file: storage_meat.png, storage_bun.png, dst.
         String imageName = "storage_" + ingredient.getName().toLowerCase();
-        String path = "/asset/stationsAsset/" + imageName + ".png";
+        String path = "/asset/stationsAsset/ingredientStorage" + imageName + ".png";
 
         try {
             super.image = ImageIO.read(getClass().getResourceAsStream(path));
