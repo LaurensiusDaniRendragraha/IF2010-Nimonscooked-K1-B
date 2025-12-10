@@ -44,8 +44,8 @@ public class OBJ_TrashStation extends Station {
         super("Trash Station");
         try {
             // Load 2 Gambar
-            this.imageClosed = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/trash_station_closed.png"));
-            this.imageOpen = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/trash_station_open.png"));
+            this.imageClosed = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/trashStation/trash_station_closed.png"));
+            this.imageOpen = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/trashStation/trash_station_open.png"));
             
             // Set Default
             this.image = imageClosed;

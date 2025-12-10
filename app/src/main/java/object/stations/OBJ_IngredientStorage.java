@@ -71,17 +71,13 @@ public class OBJ_IngredientStorage extends Station {
         // LOGIC LOAD GAMBAR DINAMIS
         // Akan mencari file: storage_meat.png, storage_bun.png, dst.
         String imageName = "storage_" + ingredient.getName().toLowerCase();
-        String path = "/asset/stationsAsset/ingredientStorage" + imageName + ".png";
+        String path = "/asset/stationsAsset/ingredientStorage/" + imageName + ".png";
 
         try {
             super.image = ImageIO.read(getClass().getResourceAsStream(path));
         } catch (IOException e) {
             System.out.println("Error loading storage image: " + path);
             e.printStackTrace();
-            // Fallback ke gambar default jika gambar spesifik tidak ditemukan
-            try {
-                super.image = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/ingredient_storage.png"));
-            } catch (IOException ex) { ex.printStackTrace(); }
         }
     }
 

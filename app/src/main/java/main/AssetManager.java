@@ -3,22 +3,18 @@
 package main;
 
 import object.items.kitchen_utensils.OBJ_FryingPan;
-// import object.items.ingredients.OBJ_Bun;
-// import object.items.ingredients.OBJ_Cheese;
-// import object.items.ingredients.OBJ_Lettuce;
-// import object.items.ingredients.OBJ_Meat;
-// import object.items.ingredients.OBJ_Tomato;
-// import object.items.kitchen_utensils.OBJ_FryingPan;
-// import object.OBJ_CookingStation2;
+import object.items.ingredients.OBJ_Bun;
+import object.items.ingredients.OBJ_Cheese;
+import object.items.ingredients.OBJ_Lettuce;
+import object.items.ingredients.OBJ_Meat;
+import object.items.ingredients.OBJ_Tomato;
 import object.stations.OBJ_AssemblyStation;
 import object.stations.OBJ_CookingStation;
-// import object.stations.OBJ_PlateStorage;
-// import object.stations.OBJ_ServingCounter;
-// import object.stations.OBJ_WashingStation;
-// import object.stations.OBJ_WashingStation_Output;
-// import object.stations.OBJ_IngredientStorage;
+import object.stations.OBJ_CuttingStation;
+import object.stations.OBJ_IngredientStorage;
 import object.stations.OBJ_PlateStorage;
 import object.stations.OBJ_ServingCounter;
+import object.stations.OBJ_TrashStation;
 import object.stations.OBJ_WashingStation;
 import object.stations.OBJ_WashingStation_Output;
 
@@ -229,29 +225,48 @@ public class AssetManager {
         gp.stations[29] = sCounter2;
 
         // __________________INGREDIENT STORAGE____________________
-        // // 1. Meat Storage
-        // gp.stations[10] = new OBJ_IngredientStorage(new OBJ_Meat());
-        // gp.stations[10].screenX = ...;
-        // gp.stations[10].screenY = ...;
+         // 1. Meat Storage
+        gp.stations[30] = new OBJ_IngredientStorage(new OBJ_Meat()); // Masukkan dulu!
+        gp.stations[30].screenX = 0 * gp.tileSize; // Baru set koordinat
+        gp.stations[30].screenY = 2 * gp.tileSize;
 
-        // // 2. Bun Storage
-        // gp.stations[11] = new OBJ_IngredientStorage(new OBJ_Bun());
-        // gp.stations[11].screenX = ...;
-        // gp.stations[11].screenY = ...;
+        // 2. Bun Storage
+        gp.stations[31] = new OBJ_IngredientStorage(new OBJ_Bun());
+        gp.stations[31].screenX = 0 * gp.tileSize;
+        gp.stations[31].screenY = 4 * gp.tileSize;
 
-        // // 3. Cheese Storage
-        // gp.stations[12] = new OBJ_IngredientStorage(new OBJ_Cheese());
-        // gp.stations[12].screenX = ...;
-        // gp.stations[12].screenY = ...;
+        // 3. Cheese Storage
+        gp.stations[32] = new OBJ_IngredientStorage(new OBJ_Cheese());
+        gp.stations[32].screenX = 0 * gp.tileSize;
+        gp.stations[32].screenY = 6 * gp.tileSize;
 
-        // // 4. Tomato Storage
-        // gp.stations[13] = new OBJ_IngredientStorage(new OBJ_Tomato());
-        // gp.stations[13].screenX = ...;
-        // gp.stations[13].screenY = ...;
+        // 4. Tomato Storage
+        gp.stations[33] = new OBJ_IngredientStorage(new OBJ_Tomato());
+        gp.stations[33].screenX = 7 * gp.tileSize;
+        gp.stations[33].screenY = 0 * gp.tileSize;
 
-        // // 5. Lettuce Storage
-        // gp.stations[14] = new OBJ_IngredientStorage(new OBJ_Lettuce());
-        // gp.stations[14].screenX = ...;
-        // gp.stations[14].screenY = ...;
+        // 5. Lettuce Storage
+        gp.stations[34] = new OBJ_IngredientStorage(new OBJ_Lettuce());
+        gp.stations[34].screenX = 7 * gp.tileSize;
+        gp.stations[34].screenY = 8 * gp.tileSize;
+
+        // __________________TRASH STATION____________________
+        gp.stations[35] = new OBJ_TrashStation();
+        gp.stations[35].screenX = 13 * gp.tileSize;
+        gp.stations[35].screenY = 8 * gp.tileSize;
+
+        // __________________CUTTING STATION____________________
+        gp.stations[36] = new OBJ_CuttingStation();
+        gp.stations[36].screenX = 0 * gp.tileSize;
+        gp.stations[36].screenY = 1 * gp.tileSize;
+
+        gp.stations[37] = new OBJ_CuttingStation();
+        gp.stations[37].screenX = 0 * gp.tileSize;
+        gp.stations[37].screenY = 3 * gp.tileSize;
+
+        gp.stations[38] = new OBJ_CuttingStation();
+        gp.stations[38].screenX = 0 * gp.tileSize;
+        gp.stations[38].screenY = 5 * gp.tileSize;
+
     }
 }

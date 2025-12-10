@@ -90,11 +90,11 @@ public class OBJ_CuttingStation extends Station {
 
     private BufferedImage knifeEffectImage;
 
-    public OBJ_CuttingStation(int pilihan) {
+    public OBJ_CuttingStation() {
         super("Cutting Station");
         // Load image logic (simplified for brevity, keep your existing switch/if logic)
         try {
-             super.image = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/cutting_station.png"));
+             super.image = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/cuttingStation/cutting_station.png"));
         } catch (IOException e) { e.printStackTrace(); }
     }
 
