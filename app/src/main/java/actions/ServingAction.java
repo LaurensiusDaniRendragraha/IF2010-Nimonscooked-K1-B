@@ -17,47 +17,31 @@ public class ServingAction extends Action {
 
     @Override
     public boolean execute() {
-        // 1. Validasi Station
-        if (!(targetStation instanceof OBJ_ServingCounter)) {
-            return false;
-        }
+        if (!(targetStation instanceof OBJ_ServingCounter)) return false;
         
         OBJ_ServingCounter servingCounter = (OBJ_ServingCounter) targetStation;
 
-        // 2. Validasi input: Chef harus bawa Plate yang ada isinya (Dish)
         if (chef.getHeldItem() instanceof OBJ_Plate) {
             OBJ_Plate plate = (OBJ_Plate) chef.getHeldItem();
 
-            // 3. Validasi Input: Plate harus ada isinya (Dish)
             if (plate.hasFood()) {
-                
-                // 4. PROSES: Cek Order Manager
-                // checkDish akan return true jika cocok, false jika salah (dan kurangi skor)
+                // Cek Order
                 boolean isDishCorrect = gp.orderManager.checkDish(plate);
                 
-                if (isDishCorrect) {
-                    // Play sound eff sukses klo mau
-                    // gp.playSE(successSound);
-                } else {
-                    // Play sound fail klo mau
-                    // gp.playSE(failSound);
-                }
+                // Output Console
+                System.out.println("Dish Served!");
+                if (isDishCorrect) System.out.println("Result: CORRECT (+Score)");
+                else System.out.println("Result: WRONG (-Score)");
 
-                // 5. OUTPUT: Piring dikembalikan (Pending Dirty)
-                // Apapun hasilnya (Benar/Salah), makanan hilang dan piring jadi kotor
-                servingCounter.addPendingPlate(plate);
+                // --- TRIGGER THREAD DI STATION ---
+                servingCounter.servePlate(plate);
                 
                 // Lepas item dari tangan Chef
                 chef.setHeldItem(null);
                 
-                System.out.println("Dish Served! Result: ");
-                if (isDishCorrect) System.out.println("Order Served Correctly!");
-                else System.out.println("Wrong Order! Penalty applied.");
                 return true;
             }
         }
-        
         return false;
-        
     }
 }

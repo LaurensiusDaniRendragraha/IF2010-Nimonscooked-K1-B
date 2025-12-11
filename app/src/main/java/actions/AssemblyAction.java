@@ -22,26 +22,46 @@ public class AssemblyAction extends Action {
         Item heldItem = chef.getHeldItem();
         Item itemOnStation = targetStation.itemOnTop;
 
-        // KONDISI 1: Chef bawa Piring Bersih, Station ada Ingredient (Raw/Chopped)
-        if (heldItem instanceof OBJ_Plate && itemOnStation instanceof Ingredient) {
-            OBJ_Plate plate = (OBJ_Plate) heldItem;
-            
-            if (!plate.isClean()) return false; // Gagal: Piring kotor
+        // Chef bawa INGREDIENT -> Taruh ke PLATE di Station
+        if (heldItem instanceof Ingredient && itemOnStation instanceof OBJ_Plate) {
+            Ingredient ing = (Ingredient) heldItem;
+            OBJ_Plate plate = (OBJ_Plate) itemOnStation;
 
-            // Pindahkan ingredient dari station ke piring di tangan
-            plate.addIngredient((Ingredient) itemOnStation);
-            targetStation.itemOnTop = null; // Station jadi kosong
-            
-            // Sesuai deskripsi: "diletakkan di [A], [C], atau [I]"
-            // Artinya setelah plating, piring ditaruh di station tersebut
-            targetStation.itemOnTop = plate;
-            chef.setHeldItem(null);
-            
-            System.out.println("Plating Success: Ingredient to Plate (Placed on Station)");
-            return true;
+            if (!plate.isClean()) return false;
+
+            // Cek Aturan Bun First
+            if (plate.canAddIngredient(ing)) {
+                plate.addIngredient(ing);
+                chef.setHeldItem(null); // Ingredient pindah dari tangan ke piring
+                System.out.println("Assembly: Added " + ing.getName() + " to Station Plate");
+                return true;
+            }
+            return false;
         }
 
-        // KONDISI 2: Chef bawa Piring Bersih, Station ada Utensil (Pan/Pot) berisi Ingredient
+        // Chef bawa PLATE -> Ambil INGREDIENT di Station
+        if (heldItem instanceof OBJ_Plate && itemOnStation instanceof Ingredient) {
+            OBJ_Plate plate = (OBJ_Plate) heldItem;
+            Ingredient ing = (Ingredient) itemOnStation;
+            
+            if (!plate.isClean()) return false; 
+
+            if (plate.canAddIngredient(ing)) {
+                plate.addIngredient(ing);
+                targetStation.itemOnTop = null; // Ingredient di meja hilang (masuk piring)
+                
+                // Sesuai deskripsi: "Plating dilakukan di tempat item berada"
+                // Karena item ada di station, kita taruh piringnya di station
+                targetStation.itemOnTop = plate;
+                chef.setHeldItem(null);
+                
+                System.out.println("Assembly: Plate took Ingredient (Placed on Station)");
+                return true;
+            }
+            return false;
+        }
+
+        // Chef bawa PLATE -> Ambil isi UTENSIL (Pan/Pot) di Station
         if (heldItem instanceof OBJ_Plate && itemOnStation instanceof KitchenUtensil) {
             OBJ_Plate plate = (OBJ_Plate) heldItem;
             KitchenUtensil utensil = (KitchenUtensil) itemOnStation;
@@ -49,19 +69,24 @@ public class AssemblyAction extends Action {
             if (!plate.isClean()) return false;
             if (utensil.getContents().isEmpty()) return false;
 
-            // Pindahkan isi utensil ke piring
+            // Cek apakah isi utensil valid masuk piring (Bun check)
+            // Kita cek item pertama di utensil
+            Ingredient firstIng = utensil.getContents().get(0);
+            if (!plate.canAddIngredient(firstIng)) return false;
+
+            // Pindahkan semua isi
             for (Ingredient ing : utensil.getContents()) {
                 plate.addIngredient(ing);
             }
-            utensil.clearContents(); // Utensil jadi kosong
+            utensil.clearContents(); 
 
-            // Sesuai deskripsi: "diletakkan di inventori chef"
-            // Karena piring sudah di tangan, tidak perlu ubah apa-apa
-            System.out.println("Plating Success: Utensil Content to Plate (Held by Chef)");
+            // Sesuai deskripsi: "Plating dilakukan di inventory chef"
+            // Piring tetap di tangan
+            System.out.println("Assembly: Plate took Pan contents (Held)");
             return true;
         }
 
-        // KONDISI 3: Chef bawa Utensil berisi Ingredient, Station ada Piring Bersih
+        // Chef bawa UTENSIL (Pan/Pot) -> Tuang ke PLATE di Station
         if (heldItem instanceof KitchenUtensil && itemOnStation instanceof OBJ_Plate) {
             KitchenUtensil utensil = (KitchenUtensil) heldItem;
             OBJ_Plate plate = (OBJ_Plate) itemOnStation;
@@ -69,16 +94,18 @@ public class AssemblyAction extends Action {
             if (!plate.isClean()) return false;
             if (utensil.getContents().isEmpty()) return false;
 
-            // Pindahkan isi utensil ke piring di station
+            Ingredient firstIng = utensil.getContents().get(0);
+            if (!plate.canAddIngredient(firstIng)) return false;
+
             for (Ingredient ing : utensil.getContents()) {
                 plate.addIngredient(ing);
             }
-            utensil.clearContents(); // Utensil di tangan jadi kosong
+            utensil.clearContents();
             
-            System.out.println("Plating Success: Hand Utensil to Station Plate");
+            System.out.println("Assembly: Pan poured into Station Plate");
             return true;
         }
 
-        return false; // Tidak ada kondisi yang terpenuhi
+        return false;
     }
 }

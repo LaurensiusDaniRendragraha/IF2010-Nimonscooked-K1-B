@@ -39,8 +39,8 @@ public class ChefUI extends Entity {
         solidArea.y = 16;
         solidAreaDefaultX = solidArea.x;
         solidAreaDefaultY = solidArea.y;
-        solidArea.width = 32;
-        solidArea.height = 32;
+        solidArea.width = 42;
+        solidArea.height = 44;
         
         setDefaultValues(startingX, startingY);
         getChefImage();
@@ -92,14 +92,6 @@ public class ChefUI extends Entity {
     }
 
     public void update() {
-        
-        // 1. JIKA BUSY (Sedang memotong/mencuci)
-        // Chef tidak bisa gerak, tapi animasi mungkin perlu jalan (opsional)
-        if (chef.isBusy) {
-            // Bisa tambahkan animasi "working" disini
-            chef.isBusy = false;    // Ini akan memutus loop while di WashingAction
-            // Di bagian pengecekan input gerakan (WASD)
-        }
 
         // 2. JIKA TIDAK AKTIF
         // Chef diam di tempat, tidak terima input
@@ -118,6 +110,10 @@ public class ChefUI extends Entity {
         }
 
         if (inputH.upPressed || inputH.downPressed || inputH.leftPressed || inputH.rightPressed) {
+
+            if (chef.isBusy) {
+                chef.isBusy = false;
+            }
             
             // Tentukan arah
             if (inputH.upPressed) direction = "up";
@@ -231,6 +227,12 @@ public class ChefUI extends Entity {
             // Panggil logic lempar di Chef, kirim arah hadap ChefUI
             chef.throwItem(this.direction, this.x, this.y);
             inputH.qPressed = false; // Reset
+        }
+
+        if (inputH.vPressed) {
+            // Panggil method baru khusus Action (Cutting/Washing)
+            chef.performAction(objIndex);
+            inputH.vPressed = false; 
         }
     }
 

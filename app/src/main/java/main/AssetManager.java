@@ -32,11 +32,11 @@ public class AssetManager {
 
         //CookingStationsFacingRight (Stove) x = 5; y = 2
         // Chef need to be facing left Cooking Station
-        gp.stations[0] = new OBJ_CookingStation(1);
+        gp.stations[0] = new OBJ_CookingStation();
         gp.stations[0].screenX = 5 * gp.tileSize;
         gp.stations[0].screenY = 2 * gp.tileSize;
         
-        OBJ_FryingPan pan1 = new OBJ_FryingPan(1);
+        OBJ_FryingPan pan1 = new OBJ_FryingPan("right");
         pan1.screenX = gp.stations[0].screenX; // Set posisi awal visual
         pan1.screenY = gp.stations[0].screenY;
         gp.stations[0].itemOnTop = pan1;       // Taruh di atas kompor
@@ -44,12 +44,12 @@ public class AssetManager {
         
         // Chef need to be facing right Cooking Station
         //CookingStationsFacingLeft (Stove) x = 9; y = 2
-        gp.stations[1] = new OBJ_CookingStation(2);
+        gp.stations[1] = new OBJ_CookingStation();
         gp.stations[1].screenX = 9 * gp.tileSize;
         gp.stations[1].screenY = 2 * gp.tileSize;
         
         // Setup Panci 2
-        OBJ_FryingPan pan2 = new OBJ_FryingPan(2);
+        OBJ_FryingPan pan2 = new OBJ_FryingPan("left");
         pan2.screenX = gp.stations[1].screenX;
         pan2.screenY = gp.stations[1].screenY;
         gp.stations[1].itemOnTop = pan2;
@@ -57,25 +57,25 @@ public class AssetManager {
 
         // Chef need to be facing left Cooking Station
         //CookingStationsFacingLeft (Stove) x = 5; y = 5
-        gp.stations[2] = new OBJ_CookingStation(3);
+        gp.stations[2] = new OBJ_CookingStation();
         gp.stations[2].screenX = 5 * gp.tileSize;
         gp.stations[2].screenY = 5 * gp.tileSize;
         
         // Setup Panci 3
-        OBJ_FryingPan pan3 = new OBJ_FryingPan(3);
+        OBJ_FryingPan pan3 = new OBJ_FryingPan("right");
         pan3.screenX = gp.stations[2].screenX;
         pan3.screenY = gp.stations[2].screenY;
         gp.stations[2].itemOnTop = pan3;
         gp.utensils.add(pan3);
 
         // Chef need to be facing right to the Cooking Station
-        //CookingStationsFacingLeft (Stove) x = 9; y = 5
-        gp.stations[3] = new OBJ_CookingStation(4);
+        //CookingStationsFacingRight (Stove) x = 9; y = 5
+        gp.stations[3] = new OBJ_CookingStation();
         gp.stations[3].screenX = 9 * gp.tileSize;
         gp.stations[3].screenY = 5 * gp.tileSize;
         
         // Setup Panci 4
-        OBJ_FryingPan pan4 = new OBJ_FryingPan(4);
+        OBJ_FryingPan pan4 = new OBJ_FryingPan("left");
         pan4.screenX = gp.stations[3].screenX;
         pan4.screenY = gp.stations[3].screenY;
         gp.stations[3].itemOnTop = pan4;
@@ -105,12 +105,12 @@ public class AssetManager {
         gp.stations[7].screenY = 0 * gp.tileSize;
 
         // Chef need to be facing up Assembly Station
-        gp.stations[8] = new OBJ_AssemblyStation(1);
+        gp.stations[8] = new OBJ_AssemblyStation(3);
         gp.stations[8].screenX = 6 * gp.tileSize;
         gp.stations[8].screenY = 0 * gp.tileSize;
 
         // Chef need to be facing up Assembly Station
-        gp.stations[9] = new OBJ_AssemblyStation(1);
+        gp.stations[9] = new OBJ_AssemblyStation(2);
         gp.stations[9].screenX = 8 * gp.tileSize;
         gp.stations[9].screenY = 0 * gp.tileSize;
 
@@ -231,7 +231,7 @@ public class AssetManager {
         gp.stations[30].screenY = 2 * gp.tileSize;
 
         // 2. Bun Storage
-        gp.stations[31] = new OBJ_IngredientStorage(new OBJ_Bun());
+        gp.stations[31] = new OBJ_IngredientStorage(new OBJ_Tomato());
         gp.stations[31].screenX = 0 * gp.tileSize;
         gp.stations[31].screenY = 4 * gp.tileSize;
 
@@ -241,7 +241,7 @@ public class AssetManager {
         gp.stations[32].screenY = 6 * gp.tileSize;
 
         // 4. Tomato Storage
-        gp.stations[33] = new OBJ_IngredientStorage(new OBJ_Tomato());
+        gp.stations[33] = new OBJ_IngredientStorage(new OBJ_Bun());
         gp.stations[33].screenX = 7 * gp.tileSize;
         gp.stations[33].screenY = 0 * gp.tileSize;
 

@@ -49,6 +49,27 @@ public class OBJ_Plate extends KitchenUtensil {
         return !getContents().isEmpty();
     }
 
+    public boolean canAddIngredient(Ingredient ing) {
+        // Jika piring masih kosong, bahan PERTAMA harus "Bun"
+        if (contents.isEmpty()) {
+            if (ing.getName().equals("Bun")) {
+                return true;
+            } else {
+                System.out.println("Plate requires Bun first!");
+                return false;
+            }
+        }
+        // Jika sudah ada isinya (berarti sudah ada Bun), bahan apapun boleh masuk
+        return true; 
+    }
+
+    @Override
+    public void addIngredient(Ingredient ingredient) {
+        if (canAddIngredient(ingredient)) {
+            super.addIngredient(ingredient);
+        }
+    }
+
     // --- VISUALISASI TUMPUKAN (STACKING) ---
     @Override
     public void draw(Graphics2D g2, GamePanel gp) {

@@ -14,6 +14,7 @@ import object.items.Item;
 import object.items.ingredients.Ingredient;
 import object.items.ingredients.IngredientState;
 import object.items.kitchen_utensils.KitchenUtensil;
+import object.items.kitchen_utensils.OBJ_FryingPan;
 import object.stations.OBJ_CookingStation;
 import object.stations.OBJ_CuttingStation;
 import object.stations.OBJ_IngredientStorage;
@@ -21,6 +22,7 @@ import object.stations.OBJ_PlateStorage;
 import object.stations.OBJ_ServingCounter;
 import object.stations.OBJ_TrashStation;
 import object.stations.OBJ_WashingStation;
+import object.stations.OBJ_WashingStation_Output;
 import object.stations.Station;
 
 public class Chef {
@@ -99,8 +101,18 @@ public class Chef {
         // 1. Cek Station di Tile 1 (Jarak Dekat)
         int stationIndex1 = getStationIndexAt(tile1X, tile1Y);
         if (stationIndex1 != -1) {
+            Station s = gp.stations[stationIndex1];
+
+            // Jika target adalah Trash Station DAN yang dilempar adalah Panci/Piring
+            if (s instanceof OBJ_TrashStation && isUtensil) {
+                System.out.println("Bonk! Utensil hit the Trash Station.");
+                // Anggap nabrak tembok -> Jatuh di kaki sendiri
+                dropToFloor(chefX, chefY, isIngredient, isUtensil); 
+                return;
+            }
+
             // Ada station di depan muka! Lempar ke sini.
-            tryThrowToStation(stationIndex1);
+            tryThrowToStation(stationIndex1, chefX, chefY);
             return;
         }
 
@@ -115,7 +127,16 @@ public class Chef {
         // (Hanya sampai sini kalau Tile 1 kosong dan bukan tembok)
         int stationIndex2 = getStationIndexAt(tile2X, tile2Y);
         if (stationIndex2 != -1) {
-            tryThrowToStation(stationIndex2);
+            Station s = gp.stations[stationIndex2];
+
+            if (s instanceof OBJ_TrashStation && isUtensil) {
+                System.out.println("Bonk! Utensil hit the Trash Station.");
+                // Anggap nabrak tembok -> Jatuh di Tile 1 (sebelum tong sampah)
+                dropToFloor(tile1X, tile1Y, isIngredient, isUtensil);
+                return;
+            }
+            
+            tryThrowToStation(stationIndex2, tile1X, tile1Y);
             return;
         }
 
@@ -131,14 +152,67 @@ public class Chef {
     }
 
     // Helper untuk melempar ke station
-    private void tryThrowToStation(int index) {
+    private void tryThrowToStation(int index, int bounceX, int bounceY) {
         Station s = gp.stations[index];
+        if (s instanceof OBJ_WashingStation_Output) {
+             System.out.println("Bonk! Cannot throw to Output Station.");
+             // Mental jatuh ke lantai (Bounce)
+             dropToFloor(bounceX, bounceY, heldItem instanceof Ingredient, heldItem instanceof KitchenUtensil);
+             return;
+        }
+        if (s instanceof OBJ_WashingStation) {
+            // Cek apakah barangnya Piring Kotor?
+            if (heldItem instanceof object.items.kitchen_utensils.OBJ_Plate) {
+                object.items.kitchen_utensils.OBJ_Plate p = (object.items.kitchen_utensils.OBJ_Plate) heldItem;
+                
+                if (!p.isClean()) {
+                    // Jika Piring Kotor -> Masuk ke Stack (Sah)
+                    ((OBJ_WashingStation) s).addDirtyPlate(p);
+                    this.heldItem = null;
+                    System.out.println("Threw dirty plate into sink!");
+                    return;
+                }
+            }
+            
+            // Jika BUKAN Piring Kotor (Misal: Panci, Ingredient, Piring Bersih) -> MENTAL
+            System.out.println("Bonk! Can only throw dirty plates into sink.");
+            dropToFloor(bounceX, bounceY, heldItem instanceof Ingredient, heldItem instanceof KitchenUtensil);
+            return;
+        }
+        if (s instanceof OBJ_PlateStorage) {
+            System.out.println("Bonk! Cannot throw to Plate Storage.");
+            dropToFloor(bounceX, bounceY, heldItem instanceof Ingredient, heldItem instanceof KitchenUtensil);
+            return;
+        }
+        if (s instanceof OBJ_CuttingStation) {
+            if (!(heldItem instanceof Ingredient)) {
+                System.out.println("Bonk! Only ingredients can be on Cutting Station.");
+                dropToFloor(bounceX, bounceY, heldItem instanceof Ingredient, heldItem instanceof KitchenUtensil);
+                return;
+            }
+        }
+        if (s instanceof OBJ_ServingCounter) {
+            // Jalankan ServingAction secara manual saat dilempar
+            // ServingAction akan mengecek heldItem, memproses skor, dan mengambil item dari tangan
+            if (new ServingAction(gp, this, s).execute()) {
+                System.out.println("Served via Throw!");
+                return; // Sukses serve, item sudah hilang dari tangan
+            }
+            // Jika gagal (misal piring kosong), lanjut ke logic drop biasa (itemOnTop)
+        }
+        if (s instanceof OBJ_TrashStation) {
+            ((OBJ_TrashStation) s).openLid();
+            this.heldItem = null;
+            System.out.println("Threw item directly into Trash!");
+            return; 
+        }
         if (s.itemOnTop == null) {
             s.itemOnTop = heldItem;
             this.heldItem = null;
             System.out.println("Threw item onto Station!");
         } else {
             System.out.println("Station occupied!");
+            dropToFloor(bounceX, bounceY, heldItem instanceof Ingredient, heldItem instanceof KitchenUtensil);
         }
     }
 
@@ -187,30 +261,8 @@ public class Chef {
         }
         return -1;
     }
-
-    // --- MULTITHREADING HELPER ---
-    // Method ini dipanggil oleh Action (Cutting/Washing)
-    public void startBusyTask(Runnable task) {
-        if (isBusy) return; // Jangan tumpuk task
-
-        // Jalankan task di Thread baru
-        Thread taskThread = new Thread(() -> {
-            this.isBusy = true;
-            System.out.println(this.name + " started working...");
-            
-            try {
-                task.run(); // Jalankan logika aksi (misal: sleep 3 detik)
-            } catch (Exception e) {
-                e.printStackTrace();
-            } finally {
-                this.isBusy = false;
-                System.out.println(this.name + " finished working.");
-            }
-        });
-        
-        taskThread.start();
-    }
     
+    // _________________________________________________________________________________________________________
     // --- LOGIC INTERAKSI ---
     // Method ini dipanggil oleh ChefUI ketika tombol aksi ditekan
     public void interact(int i, int chefX, int chefY, String direction) {
@@ -227,27 +279,19 @@ public class Chef {
                 // --- A. PRIORITY ACTIONS (Butuh Class Action Khusus) ---
                 // Cek apakah station ini memicu aksi spesial?
 
-                // 1. Cooking
+                // Cooking
                 if (station instanceof OBJ_CookingStation) {
                     if (new CookingAction(gp, this, station).execute()) return;
                 }
-                // 2. Cutting (Busy State handled by return true in Action)
-                if (station instanceof OBJ_CuttingStation) {
-                    if (new CuttingAction(gp, this, station).execute()) return;
-                }
-                // 3. Washing (Busy State handled by return true in Action)
-                if (station instanceof OBJ_WashingStation) {
-                    if (new WashingAction(gp, this, station).execute()) return;
-                }
-                // 4. Serving
+                // Serving
                 if (station instanceof OBJ_ServingCounter) {
                     if (new ServingAction(gp, this, station).execute()) return;
                 }
-                // 5. Trash
+                // Trash
                 if (station instanceof OBJ_TrashStation) {
                     if (new TrashAction(gp, this, station).execute()) return;
                 }
-                // 6. Assembly / General Place
+                // Assembly / General Place
                 if (new AssemblyAction(gp, this, station).execute()) return;
                 
                 // --- B. BASIC INTERACTION (Ambil/Taruh Biasa) ---
@@ -263,9 +307,90 @@ public class Chef {
         }
     }
 
+    public void performAction(int i) {
+        if (i != 999) {
+            GameObject obj = gp.stations[i];
+            if (obj instanceof Station) {
+                Station station = (Station) obj;
+
+                // CUTTING
+                if (station instanceof OBJ_CuttingStation) {
+                    // CuttingAction akan handle logic busy state
+                    new CuttingAction(gp, this, station).execute();
+                }
+
+                // WASHING
+                if (station instanceof OBJ_WashingStation) {
+                    // WashingAction akan handle logic busy state
+                    new WashingAction(gp, this, station).execute();
+                }
+            }
+        }
+    }
+
     // METHOD KHUSUS LOGIKA AMBIL/TARUH SEDERHANA
     private void handlePickUpOrDrop(Station station) {
         
+        // ambil piring bersih
+        if (station instanceof OBJ_WashingStation_Output) {
+            OBJ_WashingStation_Output outStation = (OBJ_WashingStation_Output) station;
+            
+            // Jika tangan kosong & ada piring di stack -> AMBIL
+            if (heldItem == null && !outStation.cleanPlates.isEmpty()) {
+                this.heldItem = outStation.takeCleanPlate();
+                System.out.println("Took clean plate from Output Stack");
+                return; 
+            }
+            
+            // Jika tangan ada barang -> CEGAH DROP (Output station gaboleh ditaruh barang sembarangan)
+            if (heldItem != null) {
+                System.out.println("Cannot place items manually on Output Station.");
+                return;
+            }
+            
+            // Jika stack kosong & tangan kosong -> Do nothing
+            return;
+        }
+
+        // taruh piring kotor
+        if (station instanceof OBJ_WashingStation && heldItem instanceof object.items.kitchen_utensils.OBJ_Plate) {
+            OBJ_WashingStation washStation = (OBJ_WashingStation) station;
+            object.items.kitchen_utensils.OBJ_Plate plate = (object.items.kitchen_utensils.OBJ_Plate) heldItem;
+
+            // Hanya terima piring kotor
+            if (!plate.isClean()) {
+                // Masukkan ke dalam Stack, BUKAN ke itemOnTop
+                washStation.addDirtyPlate(plate); 
+                
+                this.heldItem = null; // Tangan kosong
+                System.out.println("Dropped dirty plate into Sink Stack");
+                return; 
+            } else {
+                System.out.println("Cannot wash clean plate!");
+                return;
+            }
+        }
+        
+        // 3. General Pick Up (Meja Biasa)
+        // Syarat: Tangan kosong & Meja ada barang
+        if (heldItem == null && station.itemOnTop != null) {
+            
+            if (station instanceof OBJ_CuttingStation) {
+                OBJ_CuttingStation cs = (OBJ_CuttingStation) station;
+                
+                // If timer > 0 (mid-process), BLOCK PICKUP
+                if (cs.isProcessing()) {
+                    System.out.println("Item is locked! Finish chopping first.");
+                    return; 
+                }
+            }
+
+            this.heldItem = station.itemOnTop;
+            station.itemOnTop = null;
+            System.out.println("Picked up " + heldItem.name + " from top of " + station.name);
+            return; // STOP DI SINI
+        }
+
         // 1. Plate Storage (Hanya bisa ambil)
         if (station instanceof OBJ_PlateStorage) {
             OBJ_PlateStorage ps = (OBJ_PlateStorage) station;
@@ -282,22 +407,45 @@ public class Chef {
         if (station instanceof OBJ_IngredientStorage) {
             if (heldItem == null) {
                 heldItem = ((OBJ_IngredientStorage)station).getIngredient();
-                System.out.println("Took ingredient");
+                System.out.println("Took ingredient from storage");
             }
             return; // Selesai
-        }
-
-        // 3. General Pick Up (Meja Biasa)
-        // Syarat: Tangan kosong & Meja ada barang
-        if (heldItem == null && station.itemOnTop != null) {
-            this.heldItem = station.itemOnTop;
-            station.itemOnTop = null;
-            System.out.println("Picked up " + heldItem.name);
         }
         
         // 4. General Drop (Meja Biasa)
         // Syarat: Tangan ada barang & Meja kosong & Bukan CookingStation
         else if (heldItem != null && station.itemOnTop == null) {
+
+            if (station instanceof OBJ_CookingStation) {
+                // Hanya boleh menaruh Frying Pan di atas Kompor
+                if (!(heldItem instanceof OBJ_FryingPan)) {
+                    System.out.println("Cannot place " + heldItem.name + " directly on Stove! Use a Pan.");
+                    return; // Batalkan aksi drop
+                }
+            }
+
+            if (station instanceof OBJ_TrashStation) {
+                System.out.println("Cannot place item on top of Trash! Use Interact to throw away.");
+                return;
+            }
+
+            if (station instanceof OBJ_WashingStation) {
+                System.out.println("Cannot place items on top of Sink! Only dirty plates go inside.");
+                return;
+            }
+
+            if (station instanceof OBJ_PlateStorage) {
+                System.out.println("Cannot place items on Plate Storage!");
+                return;
+            }
+
+            if (station instanceof OBJ_CuttingStation) {
+                if (!(heldItem instanceof Ingredient)) {
+                    System.out.println("Cannot place Utensils on Cutting Station! Only Ingredients.");
+                    return;
+                }
+            }
+
             station.itemOnTop = heldItem;
             this.heldItem = null;
             System.out.println("Dropped " + station.itemOnTop.name);

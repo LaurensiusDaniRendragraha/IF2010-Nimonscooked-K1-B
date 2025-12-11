@@ -3,6 +3,7 @@
 package object.stations;
 
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -10,55 +11,29 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 
 import main.GamePanel;
+import object.items.ingredients.Ingredient;
+import object.items.ingredients.IngredientState;
 import object.items.kitchen_utensils.OBJ_FryingPan;
 
 public class OBJ_CookingStation extends Station{
     
     private BufferedImage imageOff;
     private BufferedImage imageOn;
-
-    // tipePosisi: 
-    // 1 = Top Left (Uses img 1 & 2)
-    // 2 = Top Right (Uses img 3 & 4)
-    // 3 = Bottom Left (Uses img 5 & 6)
-    // 4 = Bottom Right (Uses img 7 & 8)
-    public OBJ_CookingStation(int tipePosisi) {
+    
+    public OBJ_CookingStation() {
         super("Cooking Station");
 
-        // LOAD KEDUA GAMBAR (NYALA & MATI) SESUAI POSISI
         try {
-            String pathOff = "";
-            String pathOn = "";
-
-            switch (tipePosisi) {
-                case 1: // Atas Kiri
-                    pathOff = "/asset/stationsAsset/cookingStation/cooking_station1.png";
-                    pathOn  = "/asset/stationsAsset/cookingStation/cooking_station2.png";
-                    break;
-                case 2: // Atas Kanan
-                    pathOff = "/asset/stationsAsset/cookingStation/cooking_station3.png";
-                    pathOn  = "/asset/stationsAsset/cookingStation/cooking_station4.png";
-                    break;
-                case 3: // Bawah Kiri
-                    pathOff = "/asset/stationsAsset/cookingStation/cooking_station5.png";
-                    pathOn = "/asset/stationsAsset/cookingStation/cooking_station6.png";
-                    break;
-                case 4: // Bawah Kanan
-                    pathOff = "/asset/stationsAsset/cookingStation/cooking_station7.png";
-                    pathOn = "/asset/stationsAsset/cookingStation/cooking_station8.png";
-                    break;
-            }
+            this.imageOff = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/cookingStation/cooking_station_off.png"));
+            this.imageOn  = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/cookingStation/cooking_station_on.png"));
             
-            if (!pathOff.isEmpty()) {
-                this.imageOff = ImageIO.read(getClass().getResourceAsStream(pathOff));
-                this.imageOn = ImageIO.read(getClass().getResourceAsStream(pathOn));
-                this.image = imageOff; // Default State: Off
-            }
+            this.image = imageOff; // Default mati
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
+    @Override
     public void update() {
         // Default: Kompor Mati
         this.image = imageOff;
@@ -66,8 +41,10 @@ public class OBJ_CookingStation extends Station{
         if (this.itemOnTop instanceof OBJ_FryingPan) {
             OBJ_FryingPan pan = (OBJ_FryingPan) this.itemOnTop;
             
-            // Update Logic Masak
-            pan.updateCookingProcess(); 
+            // --- PERUBAHAN DISINI ---
+            // HAPUS: pan.updateCookingProcess(); 
+            // ALASAN: Panci sekarang punya Thread sendiri yang berjalan otomatis.
+            // Station hanya bertugas mengecek visual (Nyala/Mati).
             
             // LOGIC VISUAL: Jika ada makanan di dalam pan, Kompor NYALA
             if (!pan.getContents().isEmpty()) {
@@ -76,37 +53,84 @@ public class OBJ_CookingStation extends Station{
         }
     }
 
+
     @Override
     public void draw(Graphics2D g2, GamePanel gp) {
-        // 1. Gambar Station (Kompor Nyala/Mati sudah dihandle di update)
-        super.draw(g2, gp); // Gambar meja & panci (via Station.draw)
+        // 1. Gambar Station (Kompor)
+        if (image != null) {
+            g2.drawImage(image, screenX, screenY, gp.tileSize, gp.tileSize, null);
+        }
 
-        // 2. Gambar Progress Bar
+        // 2. Gambar Item di atasnya (Panci)
+        if (itemOnTop != null) {
+            itemOnTop.screenX = this.screenX;
+            itemOnTop.screenY = this.screenY;
+            itemOnTop.draw(g2, gp);
+        }
+    }
+
+    public void drawCookingUI(Graphics2D g2, GamePanel gp) {
+        
+        // Validasi: Hanya gambar UI jika ada Panci & Panci ada isinya
         if (itemOnTop instanceof OBJ_FryingPan) {
             OBJ_FryingPan pan = (OBJ_FryingPan) itemOnTop;
             
             if (!pan.getContents().isEmpty()) {
-                // Ambil progress (0.0 - 1.0 atau lebih)
+                
+                // --- LOGIC GAMBAR UI (Progress Bar & Alert) ---
+                // Method getCookProgress() di FryingPan sudah kita update 
+                // agar mengambil data dari Thread variable, jadi ini aman.
                 double progress = pan.getCookProgress();
                 
-                // Batasi visual bar max 100% lebar tile
-                int barWidth = (int) (Math.min(progress, 1.0) * gp.tileSize);
+                Ingredient ing = pan.getContents().get(0);
+                IngredientState state = ing.getIngredientState();
 
-                // Background Bar
-                g2.setColor(Color.BLACK);
-                g2.fillRect(screenX, screenY - 10, gp.tileSize, 5);
+                // A. PROGRESS BAR (Hanya jika belum gosong)
+                if (state != IngredientState.BURNED) {
+                    int barWidth = gp.tileSize;
+                    int barHeight = 8;
+                    int barX = screenX;
+                    int barY = screenY - 15; 
 
-                // Warna Bar: Hijau (Proses Masak), Merah (Warning Gosong)
-                if (pan.isBurnedWarning()) {
-                    g2.setColor(Color.RED);
-                    // Logic bar gosong: hitung sisa waktu menuju burned
-                    // (buat bar merah yang nambah???)
-                } else {
-                    g2.setColor(Color.GREEN);
+                    // Background Putih (Border)
+                    g2.setColor(Color.WHITE);
+                    g2.fillRect(barX - 1, barY - 1, barWidth + 2, barHeight + 2);
+
+                    // Background Abu (Isi Kosong)
+                    g2.setColor(Color.DARK_GRAY);
+                    g2.fillRect(barX, barY, barWidth, barHeight);
+
+                    // Foreground (Isi Progress)
+                    int fillWidth = (int) (Math.min(progress, 1.0) * barWidth);
+                    
+                    if (state == IngredientState.COOKED) {
+                        g2.setColor(Color.GREEN); 
+                        if (pan.isBurnedWarning()) g2.setColor(Color.ORANGE); 
+                    } else {
+                        g2.setColor(Color.YELLOW); 
+                    }
+                    
+                    g2.fillRect(barX, barY, fillWidth, barHeight);
                 }
 
-                // Draw Bar
-                g2.fillRect(screenX, screenY - 10, barWidth, 5);
+                // B. ALERT ICON
+                int iconX = screenX + gp.tileSize / 2 - 12; // Center
+                int iconY = screenY - 35; 
+
+                if (state == IngredientState.COOKED) {
+                    g2.setColor(Color.GREEN);
+                    g2.fillOval(iconX, iconY, 24, 24);
+                    g2.setColor(Color.WHITE);
+                    g2.setFont(new Font("Arial", Font.BOLD, 18));
+                    g2.drawString("!", iconX + 9, iconY + 18);
+                } 
+                else if (state == IngredientState.BURNED) {
+                    g2.setColor(Color.RED);
+                    g2.fillOval(iconX, iconY, 24, 24);
+                    g2.setColor(Color.WHITE);
+                    g2.setFont(new Font("Arial", Font.BOLD, 18));
+                g2.drawString("X", iconX + 6, iconY + 18);
+                }
             }
         }
     }

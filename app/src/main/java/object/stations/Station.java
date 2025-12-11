@@ -16,23 +16,26 @@ public abstract class Station extends GameObject {
         super.name = name;
         super.collision = true; // Stations are solid by default
     }
+    
+    // Meskipun isinya kosong, ini menegaskan bahwa Station adalah entity yang BISA di-update.
+    @Override
+    public void update() {
+        // Default: Tidak melakukan apa-apa.
+        // Station statis (Counter, Storage) akan pakai method ini.
+        // Station dinamis (Cooking, Trash, Serving) AKAN MENIMPA (OVERRIDE) method ini.
+    }
 
-    // Override draw untuk menggambar item di atas meja
+    // Override draw untuk menggambar item di atas station
     @Override
     public void draw(Graphics2D g2, GamePanel gp){
-        // 1. Draw the Table (The Station itself)
+        
         super.draw(g2, gp); 
 
-        // 2. Draw the Item on Top
         if (itemOnTop != null) {
-            // CRITICAL STEP: Snap the item's position to the station's position
             itemOnTop.screenX = this.screenX;
             itemOnTop.screenY = this.screenY;
-
-            // Call the ITEM'S draw method.
-            // This ensures that if it's a Plate, it draws the stack of burgers.
-            // If it's a Pan, it draws the meat inside.
             itemOnTop.draw(g2, gp);
         }
+
     }
 }

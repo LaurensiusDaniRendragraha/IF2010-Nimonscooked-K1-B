@@ -15,13 +15,14 @@ import entity.chef.Chef;
 import entity.chef.ChefUI;
 import object.items.ingredients.Ingredient;
 import object.items.kitchen_utensils.KitchenUtensil;
+import object.stations.OBJ_CookingStation;
 import object.stations.Station;
 import world.TileManager;
 
 public class GamePanel extends JPanel implements Runnable{
     
     // SCREEN SETTINGS
-    final int originalTileSize = 16; // 16x16 tile
+    final int originalTileSize = 20; // 16x16 tile
     final int scale = 3;
 
     public final int tileSize = originalTileSize * scale; // 48x48 tile
@@ -350,6 +351,13 @@ public class GamePanel extends JPanel implements Runnable{
             chefUIs[0].draw(g2);
             chefUIs[1].draw(g2);
             
+            for (Station s : stations) {
+                if (s instanceof OBJ_CookingStation) {
+                    // Panggil langsung method public yang sudah kita siapkan
+                    ((OBJ_CookingStation) s).drawCookingUI(g2, this);
+                }
+            }
+        
             // 5. UI (Score, Timer, Orders, Overlay)
             ui.draw(g2);
         }

@@ -41,7 +41,7 @@ public class TileManager {
         try {
             
             this.tiles[0] = new Tile();
-            this.tiles[0].image = ImageIO.read(getClass().getResourceAsStream("/asset/tileAsset/kitchen_tile3.png"));
+            this.tiles[0].image = ImageIO.read(getClass().getResourceAsStream("/asset/tileAsset/kitchen_tile4.png"));
 
             this.tiles[1] = new Tile();
             this.tiles[1].image = ImageIO.read(getClass().getResourceAsStream("/asset/wallAsset/kitchen_wall2.png"));

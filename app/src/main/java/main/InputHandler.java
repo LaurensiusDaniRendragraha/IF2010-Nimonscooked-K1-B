@@ -9,7 +9,7 @@ import java.awt.event.KeyListener;
 public class InputHandler implements KeyListener{
 
     GamePanel gp; // Butuh referensi ke GamePanel untuk cek state
-    public boolean upPressed, downPressed, leftPressed, rightPressed, enterPressed, spacePressed, qPressed, bPressed;
+    public boolean upPressed, downPressed, leftPressed, rightPressed, enterPressed, spacePressed, qPressed, bPressed, vPressed;;
 
     public InputHandler(GamePanel gp) {
         this.gp = gp;
@@ -70,6 +70,7 @@ public class InputHandler implements KeyListener{
                 case KeyEvent.VK_SPACE: spacePressed = true; break; // DASH IF COMBINED WITH WASD
                 case KeyEvent.VK_Q: qPressed = true; break; // DROP ITEM (INGREDIENT, KITCHEN UTENSIL)
                 case KeyEvent.VK_B: bPressed = true; break; // SWITCH CHEF
+                case KeyEvent.VK_V: vPressed = true; break;
                 
                 // PAUSE GAME
                 case KeyEvent.VK_P: 
@@ -112,6 +113,7 @@ public class InputHandler implements KeyListener{
             case KeyEvent.VK_SPACE: spacePressed = false; break;
             case KeyEvent.VK_Q: qPressed = false; break;
             case KeyEvent.VK_B: bPressed = false; break;
+            case KeyEvent.VK_V: vPressed = false; break;
         }
     }
     

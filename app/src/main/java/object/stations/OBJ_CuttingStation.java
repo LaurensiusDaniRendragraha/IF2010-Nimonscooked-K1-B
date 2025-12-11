@@ -1,152 +1,162 @@
-// package object.stations;
-
-// import object.items.ingredients.Ingredient;
-// import object.items.ingredients.IngredientState;
-// import object.items.Item;
-// import entity.chef.Chef;
-
-// public class OBJ_CuttingStation extends Station {
-//     private Ingredient currentIngredient;
-//     private long cuttingStartTime;
-//     private boolean inProgress;
-
-//     public OBJ_CuttingStation(){
-//         super("Cutting Station");
-//         this.currentIngredient = null;
-//         this.cuttingStartTime = 0;
-//         this.inProgress = false;
-//     }
-
-//     public void startCutting(Ingredient ingredient){
-//         if(inProgress){
-//             return;
-//         }
-
-//         if(ingredient.getIngredientState() == IngredientState.RAW){
-//             this.currentIngredient = ingredient;
-//             this.cuttingStartTime = System.currentTimeMillis();
-//             this.inProgress = true;
-
-//             new Thread(new Runnable(){
-//                 @Override
-//                 public void run(){
-//                     try {
-//                         Thread.sleep(3000);
-//                         currentIngredient.setIngredientState(IngredientState.CHOPPED);
-//                     } catch (InterruptedException e) {
-//                         e.printStackTrace();
-//                     } finally{
-//                         inProgress = false;
-//                     }
-//                 }
-//             }).start();
-//         }
-//     }
-
-//     public void resumeCutting(){
-//         if(currentIngredient != null && currentIngredient.getIngredientState() == IngredientState.RAW && !inProgress){
-//             startCutting(currentIngredient);
-//         }
-//     }
-
-//     public void stopCutting(){
-//         if(inProgress){
-//             inProgress = false;
-//         }
-//     }
-
-//     @Override
-//     public void interact(Chef chef){
-//         Item currentItem = chef.getCurrentItem();
-
-//         if(currentItem instanceof Ingredient){
-//             Ingredient ingredient = (Ingredient) currentItem;
-//             startCutting(ingredient);
-//         }
-//     }
-// }
-
 package object.stations;
 
-import object.items.ingredients.Ingredient;
-import object.items.ingredients.IngredientState;
-import java.awt.image.BufferedImage;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.io.IOException;
+
 import javax.imageio.ImageIO;
 
+import entity.chef.Chef;
 import main.GamePanel;
+import main.Logger; // Pakai logger baru
+import object.items.ingredients.Ingredient;
+import object.items.ingredients.IngredientState;
 
 public class OBJ_CuttingStation extends Station {
     
-    public double cutProgress = 0; // 0 to 100
-    // LOGIC SPEED:
-    // Kita asumsikan Action akan memanggil ini setiap 100ms (mirip Washing).
-    // Butuh 3 detik = 3000ms.
-    // 3000ms / 100ms = 30 kali update.
-    // 100% / 30 = ~3.34% per update.
-    public final double CUT_STEP = 100.0 / 30.0; 
-
-    private BufferedImage knifeEffectImage;
+    // Progress (0 - 100) untuk UI
+    // Volatile agar aman dibaca Main Thread saat ditulis Worker Thread
+    private volatile int progress = 0; 
+    private final int TOTAL_TIME_MS = 3000; // 3 Detik
+    
+    public volatile boolean isCutting = false;
+    private Chef currentChef; 
+    private Thread cuttingThread; // Simpan referensi thread
 
     public OBJ_CuttingStation() {
         super("Cutting Station");
-        // Load image logic (simplified for brevity, keep your existing switch/if logic)
         try {
              super.image = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/cuttingStation/cutting_station.png"));
         } catch (IOException e) { e.printStackTrace(); }
     }
 
-    // Method ini dipanggil berulang-ulang oleh CuttingAction
-    public boolean processCutting() {
-        if (itemOnTop instanceof Ingredient) {
-            Ingredient ing = (Ingredient) itemOnTop;
+    // Method Trigger (Dipanggil sekali oleh CuttingAction)
+    public void startAction(Chef chef) {
+        // Validasi dasar
+        if (isCutting || !(itemOnTop instanceof Ingredient)) return;
+
+        this.currentChef = chef;
+        this.isCutting = true;
+        this.currentChef.isBusy = true; // Kunci Chef di Main Thread
+        
+        // --- LOGIC RESUME ---
+        // Hitung waktu yang sudah dihabiskan berdasarkan progress saat ini
+        // Contoh: Progress 50% -> timeAlreadySpent = 1500ms
+        final long timeAlreadySpent = (long) ((progress / 100.0) * TOTAL_TIME_MS);
+
+        // --- CONCURRENCY: START THREAD ---
+        Runnable cuttingTask = () -> {
+            Logger.log("Started/Resumed cutting " + itemOnTop.name);
             
-            // Hanya bisa potong kalau masih RAW
-            if (ing.getIngredientState() == IngredientState.RAW) {
-                cutProgress += CUT_STEP;
-                
-                if (cutProgress >= 100) {
-                    ing.setIngredientState(IngredientState.CHOPPED);
-                    cutProgress = 0;
-                    return true; // Selesai memotong
+            // Mundurkan startTime seolah-olah kita sudah bekerja selama timeAlreadySpent
+            long startTime = System.currentTimeMillis() - timeAlreadySpent;
+            
+            while (progress < 100) {
+                // 1. CEK INTERUPSI (Pemain gerak / Chef tidak busy lagi)
+                if (!currentChef.isBusy) {
+                    Logger.log("Cutting PAUSED by player movement.");
+                    isCutting = false;
+                    return; // Matikan thread
+                }
+
+                try {
+                    // Sleep sebentar untuk simulasi proses & update UI smooth
+                    Thread.sleep(50); 
+                    
+                    // Hitung progress berdasarkan waktu berjalan
+                    long elapsed = System.currentTimeMillis() - startTime;
+                    progress = (int) ((elapsed / (double) TOTAL_TIME_MS) * 100);
+                    
+                    // Cap di 100 biar ga bablas
+                    if (progress > 100) progress = 100;
+
+                } catch (InterruptedException e) {
+                    Logger.log("Cutting thread interrupted exception.");
+                    return;
                 }
             }
-        } else {
-            cutProgress = 0; // Reset jika item diambil saat memotong
+
+            // 2. SELESAI
+            completeCutting();
+        };
+
+        cuttingThread = new Thread(cuttingTask, "Cutting-Thread-" + chef.id);
+        cuttingThread.start();
+    }
+
+    // Synchronized untuk mencegah race condition saat mengubah state item
+    private synchronized void completeCutting() {
+        if (itemOnTop instanceof Ingredient) {
+            ((Ingredient) itemOnTop).setIngredientState(IngredientState.CHOPPED);
+            Logger.log("Cutting Finished!");
         }
-        return false; // Belum selesai
+        
+        isCutting = false;
+        progress = 0;
+        
+        // Bebaskan Chef
+        if (currentChef != null) {
+            currentChef.isBusy = false; // Main Thread akan baca ini di frame berikutnya
+            currentChef = null;
+        }
+    }
+
+    public boolean isProcessing() {
+        return progress > 0; // Digunakan untuk Lock Mechanism (Pick Up Block)
+    }
+
+    @Override
+    public void update() {
+        // Update logic kosong karena semua dihandle Thread.
+        // Kecuali animasi visual pisau yang butuh sinkronisasi frame rate game
     }
 
     @Override
     public void draw(Graphics2D g2, GamePanel gp){
-        // 1. Gambar Meja + Item di atasnya (Ingredient)
         super.draw(g2, gp); 
 
-        // 2. Gambar Efek Memotong (Hanya jika ada progress)
-        if (cutProgress > 0) {
-            
-            // --- A. PROGRESS BAR ---
-            int barWidth = (int) (Math.min(cutProgress, 100.0) / 100.0 * gp.tileSize);
-            
-            // Background Bar (Hitam)
-            g2.setColor(Color.BLACK);
-            g2.fillRect(screenX, screenY - 10, gp.tileSize, 5);
-            
-            // Foreground Bar (Hijau)
-            g2.setColor(Color.GREEN);
-            g2.fillRect(screenX, screenY - 10, barWidth, 5);
+        // GAMBAR PROGRESS BAR
+        // Tampilkan bar jika ada progress (walaupun sedang PAUSE/tidak cutting)
+        if (progress > 0 && itemOnTop instanceof Ingredient) {
+            int barWidth = (int) ((progress / 100.0) * gp.tileSize);
+            int barX = screenX;
+            int barY = screenY + gp.tileSize + 5; 
 
-            // --- B. ANIMASI PISAU (Optional) ---
-            // Logic: Pisau naik turun berdasarkan waktu
-            if (knifeEffectImage != null) {
-                long time = System.currentTimeMillis();
-                int offset = (int) (Math.sin(time * 0.02) * 5); // Naik turun 5 pixel
-                
-                // Gambar pisau sedikit di atas bahan
-                g2.drawImage(knifeEffectImage, screenX, screenY - 20 + offset, gp.tileSize, gp.tileSize, null);
-            }
+            g2.setColor(Color.BLACK);
+            g2.fillRect(barX, barY, gp.tileSize, 6);
+            
+            g2.setColor(Color.GREEN);
+            g2.fillRect(barX, barY, barWidth, 6);
+        }
+            
+        // GAMBAR PISAU (Hanya jika sedang AKTIF memotong)
+        if (isCutting) {
+            drawKnifeAnimation(g2, gp);
+        }
+    }
+
+    private void drawKnifeAnimation(Graphics2D g2, GamePanel gp) {
+        // Gunakan progress atau System.currentTimeMillis untuk animasi
+        long time = System.currentTimeMillis();
+        int xOffset = (time % 200 < 100) ? -6 : 0; 
+        int yOffset = (time % 200 < 100) ? 2 : 0; 
+
+        int centerX = screenX + (gp.tileSize / 2);
+        int centerY = screenY + (gp.tileSize / 2) - 15; 
+        int knifeX = centerX + xOffset;
+        int knifeY = centerY + yOffset;
+
+        g2.setColor(new Color(139, 69, 19)); 
+        g2.fillRect(knifeX + 10, knifeY - 2, 12, 8); 
+
+        g2.setColor(new Color(192, 192, 192)); 
+        g2.fillRect(knifeX - 15, knifeY, 25, 6); 
+        
+        if (xOffset < 0) { 
+            g2.setColor(new Color(255, 255, 255, 200)); 
+            g2.setStroke(new java.awt.BasicStroke(2)); 
+            g2.drawLine(screenX + 10, screenY + 25, screenX + 38, screenY + 25);
+            g2.setStroke(new java.awt.BasicStroke(1)); 
         }
     }
 }
