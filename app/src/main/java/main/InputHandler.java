@@ -22,27 +22,54 @@ public class InputHandler implements KeyListener{
 
         // --- TITLE STATE ---
         if (gp.gameState == gp.titleState) {
-            
             if (code == KeyEvent.VK_W || code == KeyEvent.VK_UP) {
                 gp.ui.commandNum--;
                 if (gp.ui.commandNum < 0) gp.ui.commandNum = 2; 
             }
+            
             if (code == KeyEvent.VK_S || code == KeyEvent.VK_DOWN) {
                 gp.ui.commandNum++;
                 if (gp.ui.commandNum > 2) gp.ui.commandNum = 0; 
             }
-
+            
             if (code == KeyEvent.VK_ENTER) {
-                if (gp.ui.commandNum == 0) { // START GAME
-                    gp.gameState = gp.playState; 
-                    gp.orderManager.start(); 
+                if (gp.ui.commandNum == 0) { 
+                    gp.gameState = gp.stageSelectState; 
+                    gp.ui.commandNum = 0; 
                 }
-                if (gp.ui.commandNum == 1) { // HOW TO PLAY
+                else if (gp.ui.commandNum == 1) {
                     gp.gameState = gp.howToPlayState;
                 }
-                if (gp.ui.commandNum == 2) { // QUIT
+                else if (gp.ui.commandNum == 2) {
                     System.exit(0);
                 }
+            }
+        }
+        
+        else if (gp.gameState == gp.stageSelectState) {
+            if (code == KeyEvent.VK_W || code == KeyEvent.VK_UP) {
+                gp.ui.commandNum--;
+                if (gp.ui.commandNum < 0) gp.ui.commandNum = 2;
+            }
+            if (code == KeyEvent.VK_S || code == KeyEvent.VK_DOWN) {
+                gp.ui.commandNum++;
+                if (gp.ui.commandNum > 2) gp.ui.commandNum = 0;
+            }
+            if (code == KeyEvent.VK_ENTER) {
+                // Set Difficulty & Start Game
+                gp.currentDifficulty = gp.ui.commandNum;
+                
+                // Set Target Score
+                if (gp.currentDifficulty == 0) gp.targetScore = 150; 
+                else if (gp.currentDifficulty == 1) gp.targetScore = 300; 
+                else gp.targetScore = 500; 
+
+                gp.gameState = gp.playState; // MASUK KE GAMEPLAY
+                gp.orderManager.start();     // START ORDER
+            }
+            if (code == KeyEvent.VK_ESCAPE) {
+                gp.gameState = gp.titleState;
+                gp.ui.commandNum = 0;
             }
         }
         

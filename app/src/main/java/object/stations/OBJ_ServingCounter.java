@@ -6,9 +6,11 @@ import java.io.IOException;
 import java.util.concurrent.CopyOnWriteArrayList;
 import javax.imageio.ImageIO;
 
+import main.Main;
 import main.GamePanel;
-import main.Logger;
+// import main.Logger;
 import object.items.kitchen_utensils.OBJ_Plate;
+import order.Order;
 
 public class OBJ_ServingCounter extends Station {
     
@@ -25,42 +27,34 @@ public class OBJ_ServingCounter extends Station {
     }
 
     // Method ini dipanggil oleh ServingAction
-    public void servePlate(OBJ_Plate plate) {
+    public void servePlate(OBJ_Plate plate, Order matchedOrder) {
         
-        // 2. Buat Wrapper untuk visualisasi progress bar
-        long duration = 10000; // 10 Detik
-        PendingPlate pp = new PendingPlate(plate, System.currentTimeMillis(), duration);
+        long duration = 10000; 
+        PendingPlate pp = new PendingPlate(plate, matchedOrder, System.currentTimeMillis(), duration);
         pendingPlates.add(pp);
 
-        // 3. --- CONCURRENCY: START THREAD ---
         new Thread(() -> {
-            Logger.log("Plate served. Waiting 10s to return...");
-            
             try {
-                Thread.sleep(duration); // Tidur 10 detik
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
+                Thread.sleep(duration); 
+            } catch (InterruptedException e) { e.printStackTrace(); }
 
-            // Jika pp sudah tidak ada di list (karena di-reset), batalkan aksi
-            if (!pendingPlates.contains(pp)) {
-                return; 
+            if (!pendingPlates.contains(pp)) return; 
+            
+            if (pp.order != null) {
+                // SUKSES
+                // Ubah 'main.Main.gp' menjadi 'Main.gp' karena sudah di-import
+                Main.gp.orderManager.finalizeOrder(pp.order, true);
+            } else {
+                // GAGAL
+                Main.gp.orderManager.finalizeOrder(null, false);
             }
-
-            // 4. Setelah 10 Detik:
 
             plate.clearContents(); 
-            
-            // Ubah jadi kotor
             plate.setClean(false); 
             
-            // Kembalikan ke Storage
             if (plateStorageLink != null) {
                 plateStorageLink.returnDirtyPlate(plate);
-                Logger.log("Plate returned to storage (Dirty).");
             }
-
-            // Hapus dari visual Serving Counter
             pendingPlates.remove(pp);
 
         }, "Serving-Timer-Thread").start();
@@ -112,11 +106,13 @@ public class OBJ_ServingCounter extends Station {
     // Helper Class untuk Visualisasi
     private class PendingPlate {
         OBJ_Plate plate;
+        Order order;
         long startTime;
         long duration;
 
-        public PendingPlate(OBJ_Plate p, long start, long dur) { 
+        public PendingPlate(OBJ_Plate p, Order o, long start, long dur) { 
             this.plate = p; 
+            this.order = o;
             this.startTime = start;
             this.duration = dur;
         }

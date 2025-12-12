@@ -322,9 +322,5 @@ public class ChefUI extends Entity {
             chef.heldItem.screenY = y - gp.tileSize/2 - 5; 
             chef.heldItem.draw(g2, gp);
         }
-
-        // --- DEBUG: GAMBAR HITBOX ---
-        g2.setColor(Color.RED); // Set warna merah
-        g2.drawRect(x + solidArea.x, y + solidArea.y, solidArea.width, solidArea.height);
     }
 }

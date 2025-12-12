@@ -1,5 +1,6 @@
 package main;
 
+import java.awt.Color;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -19,8 +20,8 @@ public class OrderManager implements Runnable{
     private boolean isRunning = false;
     private Thread orderThread;
     
-    private final int SPAWN_INTERVAL_MS = 7000; 
-    private final int MAX_ORDERS = 5;
+    private int SPAWN_INTERVAL_MS = 15000; // Default lebih lambat (10 detik)
+    private int MAX_ORDERS = 5;
 
     public OrderManager(GamePanel gp) {
         this.gp = gp;
@@ -30,7 +31,21 @@ public class OrderManager implements Runnable{
     }
 
     public void start() {
+        
+        // ATUR KESULITAN
+        if (gp.currentDifficulty == 0) { // EASY
+            SPAWN_INTERVAL_MS = 15000; // 15 Detik per order
+            MAX_ORDERS = 3;            // Max 3 order sekaligus
+        } else if (gp.currentDifficulty == 1) { // MEDIUM
+            SPAWN_INTERVAL_MS = 10000; // 10 Detik
+            MAX_ORDERS = 4;
+        } else { // HARD
+            SPAWN_INTERVAL_MS = 7000;  // 7 Detik
+            MAX_ORDERS = 5;
+        }
+
         if (isRunning) return;
+
         isRunning = true;
         orderThread = new Thread(this, "Order-Manager-Thread");
         orderThread.start();
@@ -141,31 +156,31 @@ public class OrderManager implements Runnable{
         this.availableRecipes.add(deluxeBurger);
     }
 
-    public boolean checkDish(OBJ_Plate plate) {
+    // Method ini hanya untuk CEK VALIDITAS SAJA, tidak menambah skor langsung.
+    public Order findMatchingOrder(OBJ_Plate plate) {
         for (Order order : activeOrders) {
             if (order.getRecipe().matches(plate)) {
-                completeOrder(order);
-                return true; 
+                return order; // Kembalikan order yang cocok
             }
         }
-        
-        // Salah Resep
-        System.out.println("Wrong Dish! Penalty applied.");
-        gp.score = Math.max(0, gp.score - 10);
-        // Salah resep tidak dihitung sebagai "Failed Order" yang mematikan game, 
-        // tapi mengurangi skor.
-        return false; 
+        return null;
     }
-
-    private void completeOrder(Order order) {
-        System.out.println("Order Completed: " + order.getRecipe().getName());
-        
-        gp.score += order.getReward();
-        gp.successfulOrders++;
-        gp.consecutiveFailedOrders = 0; // RESET STREAK GAGAL
-        
-        activeOrders.remove(order);
-        spawnNewOrder();
+    
+    // Method ini dipanggil oleh ServingCounter SETELAH 10 detik
+    public void finalizeOrder(Order order, boolean success) {
+        if (success) {
+            gp.score += order.getReward();
+            gp.successfulOrders++;
+            gp.consecutiveFailedOrders = 0;
+            gp.showNotification("ORDER SERVED! +" + order.getReward(), Color.GREEN);
+            
+            activeOrders.remove(order);
+            spawnNewOrder(); // Spawn pengganti
+        } else {
+            // Penalti salah resep
+            gp.score = Math.max(0, gp.score - 10);
+            gp.showNotification("WRONG DISH! -10", Color.RED);
+        }
     }
 
     public void reset() {

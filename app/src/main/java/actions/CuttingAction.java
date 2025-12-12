@@ -25,11 +25,18 @@ public class CuttingAction extends Action {
         
         OBJ_CuttingStation cutStation = (OBJ_CuttingStation) targetStation;
 
-        // 2. Validasi Item (Harus RAW)
+        // 2. Validasi Item
         if (cutStation.itemOnTop instanceof Ingredient) {
             Ingredient ing = (Ingredient) cutStation.itemOnTop;
+            
+            // --- FIX: CEGAH BUN DIPOTONG ---
+            if (ing.getName().equals("Bun")) {
+                System.out.println("Cannot cut Bun!");
+                return false;
+            }
+            // -------------------------------
+
             if (ing.getIngredientState() == IngredientState.RAW) {
-                
                 cutStation.startAction(chef);
                 return true; // Action berhasil dipicu
             }

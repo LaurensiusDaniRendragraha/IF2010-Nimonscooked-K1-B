@@ -30,7 +30,7 @@ public class UI {
         this.arial_80_bold = new Font("Arial", Font.BOLD, 80);
 
         try {
-            titleImage = ImageIO.read(getClass().getResourceAsStream("/asset/title_screen.jpg"));
+            titleImage = ImageIO.read(getClass().getResourceAsStream("/asset/title_screen.png"));
         } catch (IOException e) {
             e.printStackTrace();
         } catch (IllegalArgumentException e) {
@@ -43,11 +43,15 @@ public class UI {
         if (gp.gameState == gp.titleState) {
             drawTitleScreen(g2);
         }
+        else if (gp.gameState == gp.stageSelectState) {
+            drawStageSelectScreen(g2);
+        }
         else if (gp.gameState == gp.howToPlayState) {
             drawHowToPlayScreen(g2);
         }
         else if (gp.gameState == gp.playState) {
             drawHUD(g2);
+            drawNotification(g2);
         }
         else if (gp.gameState == gp.pauseState) {
             drawHUD(g2); 
@@ -139,7 +143,7 @@ public class UI {
         g2.drawString("WASD - Move Chef", 100, y); y += 40;
         g2.drawString("ENTER - Interact / Drop Item / Pick Up Item", 100, y); y += 40;
         g2.drawString("Q - Throw Item", 100, y); y += 40;
-        g2.drawString("C - Chop / Wash", 100, y); y += 40;
+        g2.drawString("V - Chop / Wash", 100, y); y += 40;
         g2.drawString("B - Switch Chef", 100, y); y += 40;
         g2.drawString("SPACE - Dash", 100, y); y += 60;
 
@@ -148,6 +152,64 @@ public class UI {
 
         g2.setFont(arial_12_bold);
         g2.drawString("Press ENTER or ESC to Back", 100, gp.screenHeight - 50);
+    }
+
+        // --- STAGE SELECT SCREEN ---
+    public void drawStageSelectScreen(Graphics2D g2) {
+        g2.setColor(new Color(255, 222, 60)); 
+        g2.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+
+        g2.setFont(arial_80_bold);
+        g2.setColor(Color.BLACK);
+        String text = "SELECT DIFFICULTY";
+        int x = getXforCenteredText(text, g2);
+        int y = gp.tileSize * 3;
+        g2.drawString(text, x, y);
+
+        g2.setFont(arial_40);
+        
+        // EASY
+        text = "EASY (Target: 150)";
+        x = getXforCenteredText(text, g2);
+        y += gp.tileSize * 3;
+        g2.drawString(text, x, y);
+        if (commandNum == 0) g2.drawString(">", x - gp.tileSize, y);
+
+        // MEDIUM
+        text = "MEDIUM (Target: 300)";
+        x = getXforCenteredText(text, g2);
+        y += gp.tileSize + 20;
+        g2.drawString(text, x, y);
+        if (commandNum == 1) g2.drawString(">", x - gp.tileSize, y);
+
+        // HARD
+        text = "HARD (Target: 500)";
+        x = getXforCenteredText(text, g2);
+        y += gp.tileSize + 20;
+        g2.drawString(text, x, y);
+        if (commandNum == 2) g2.drawString(">", x - gp.tileSize, y);
+
+        g2.setFont(arial_20);
+        g2.drawString("Press ESC to Back", 50, gp.screenHeight - 50);
+    }
+
+    // --- NOTIFICATION OVERLAY ---
+    public void drawNotification(Graphics2D g2) {
+        if (gp.notificationCounter > 0) {
+            g2.setFont(arial_40);
+            g2.setColor(gp.notificationColor);
+            
+            String text = gp.notificationMessage;
+            int x = getXforCenteredText(text, g2);
+            int y = gp.screenHeight - (gp.tileSize * 2); // Di tengah bawah
+
+            // Shadow effect
+            g2.setColor(Color.BLACK);
+            g2.drawString(text, x + 2, y + 2);
+            
+            g2.setColor(gp.notificationColor);
+            g2.drawString(text, x, y);
+        }
     }
 
     // --- RESULT SCREEN (WIN/LOSE) ---

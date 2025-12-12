@@ -1,27 +1,26 @@
-// Nah ini yang dijalanin ketika mau jalanin game nya.
-// Kita pakai java swing btw
-// nanti ini juga tempat yang handle semua import library dan lain lain.
-
 package main;
 
 import javax.swing.JFrame;
 
 public class Main {
+    
+    public static GamePanel gp; // Static agar bisa diakses OBJ_ServingCounter
+
     public static void main(String[] args){
         JFrame window = new JFrame();
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.setResizable(false);
         window.setTitle("Nimonscooked");
 
-        GamePanel gamePanel = new GamePanel();
-        window.add(gamePanel);
+        gp = new GamePanel(); // Inisialisasi gp
+        window.add(gp);       // Masukkan gp ke window
 
         window.pack();
 
         window.setLocationRelativeTo(null);
         window.setVisible(true);
 
-        gamePanel.setupGame();
-        gamePanel.startGameThread();
+        gp.setupGame();       // Panggil setupGame dari gp
+        gp.startGameThread(); // Panggil thread dari gp
     }
 }

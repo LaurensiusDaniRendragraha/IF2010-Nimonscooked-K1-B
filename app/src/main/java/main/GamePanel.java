@@ -40,8 +40,18 @@ public class GamePanel extends JPanel implements Runnable{
     public final int titleState = 0;
     public final int playState = 1;
     public final int pauseState = 2;
-    public final int resultState = 3; // Menggantikan gameOverState (Bisa Win/Lose)
-    public final int howToPlayState = 4; // State baru
+    public final int resultState = 3;
+    public final int howToPlayState = 4;
+    public final int stageSelectState = 5; 
+
+    // DIFFICULTY SETTINGS
+    public int currentDifficulty = 0; // 0: Easy, 1: Medium, 2: Hard
+
+    // NOTIFICATION SYSTEM
+    public String notificationMessage = "";
+    public int notificationCounter = 0;
+    public Color notificationColor = Color.WHITE;
+    
 
     // SYSTEM
     public TileManager tileM = new TileManager(this);
@@ -109,26 +119,18 @@ public class GamePanel extends JPanel implements Runnable{
         this.aSetter.setObject();
         playMusic(0);
         this.gameState = this.titleState;
-        orderManager.start(); 
     }
 
     public void resetGame() {
+        // 1. STOP SEMUA THREAD STATION
         for (Station s : stations) {
-            if (s instanceof OBJ_CuttingStation) {
-                ((OBJ_CuttingStation) s).stopAction();
-            }
-            else if (s instanceof OBJ_CookingStation) {
-                ((OBJ_CookingStation) s).stopCookingThread();
-            }
-            else if (s instanceof OBJ_WashingStation) {
-                ((OBJ_WashingStation) s).stopAction();
-            }
-            else if (s instanceof OBJ_ServingCounter) {
-                ((OBJ_ServingCounter) s).reset();
-            }
+            if (s instanceof OBJ_CuttingStation) ((OBJ_CuttingStation) s).stopAction();
+            else if (s instanceof OBJ_CookingStation) ((OBJ_CookingStation) s).stopCookingThread();
+            else if (s instanceof OBJ_WashingStation) ((OBJ_WashingStation) s).stopAction();
+            else if (s instanceof OBJ_ServingCounter) ((OBJ_ServingCounter) s).reset();
         }
         
-        // 1. Reset Data Game
+        // 2. Reset Data Game
         score = 0;
         gameTime = 180;
         timerCounter = 0;
@@ -138,9 +140,11 @@ public class GamePanel extends JPanel implements Runnable{
         isStagePassed = false;
         failReason = "";
         
-        orderManager.stop(); 
+        // RESET NOTIFIKASI
+        notificationMessage = "";
+        notificationCounter = 0;
         
-        // 2. Reset Order
+        orderManager.stop(); 
         orderManager.reset();
 
         // 3. Reset Object & Items
@@ -198,6 +202,12 @@ public class GamePanel extends JPanel implements Runnable{
         }
     }
 
+    public void showNotification(String message, Color color) {
+        this.notificationMessage = message;
+        this.notificationColor = color;
+        this.notificationCounter = 180; // Tampil selama 3 detik (60 FPS * 3)
+    }
+
     public void update(){
         
         if (gameState == playState) {
@@ -245,6 +255,10 @@ public class GamePanel extends JPanel implements Runnable{
                     }
                 }
             }
+            // UPDATE NOTIFICATION
+            if (notificationCounter > 0) {
+                notificationCounter--;
+            }
         }
     }
 
@@ -271,7 +285,7 @@ public class GamePanel extends JPanel implements Runnable{
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g;
 
-        if (gameState == titleState || gameState == howToPlayState) {
+        if (gameState == titleState || gameState == howToPlayState || gameState == stageSelectState) {
             ui.draw(g2); 
         }
         else {

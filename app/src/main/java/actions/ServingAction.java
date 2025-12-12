@@ -1,5 +1,6 @@
 package actions;
 
+import order.Order;
 import entity.chef.Chef;
 import main.GamePanel;
 import object.items.kitchen_utensils.OBJ_Plate;
@@ -25,20 +26,20 @@ public class ServingAction extends Action {
             OBJ_Plate plate = (OBJ_Plate) chef.getHeldItem();
 
             if (plate.hasFood()) {
-                // Cek Order
-                boolean isDishCorrect = gp.orderManager.checkDish(plate);
+                // 1. Cari Order yang cocok (JANGAN DI COMPLETE DULU)
+                Order matchedOrder = gp.orderManager.findMatchingOrder(plate);
                 
-                // Output Console
-                System.out.println("Dish Served!");
-                if (isDishCorrect) System.out.println("Result: CORRECT (+Score)");
-                else System.out.println("Result: WRONG (-Score)");
-
-                // --- TRIGGER THREAD DI STATION ---
-                servingCounter.servePlate(plate);
+                if (matchedOrder != null) {
+                    System.out.println("Valid Order found. Serving...");
+                    // Kirim Order yang valid ke Station untuk diproses timer
+                    servingCounter.servePlate(plate, matchedOrder);
+                } else {
+                    System.out.println("No matching order! Serving anyway (Penalty later).");
+                    // Kirim null sebagai tanda salah resep
+                    servingCounter.servePlate(plate, null);
+                }
                 
-                // Lepas item dari tangan Chef
                 chef.setHeldItem(null);
-                
                 return true;
             }
         }
