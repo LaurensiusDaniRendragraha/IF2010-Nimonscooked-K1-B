@@ -9,6 +9,7 @@ import javax.imageio.ImageIO;
 
 import main.GamePanel;
 import main.Logger;
+import main.Sound;
 import object.items.ingredients.Ingredient;
 import object.items.ingredients.IngredientState;
 import object.items.kitchen_utensils.OBJ_FryingPan;
@@ -21,6 +22,7 @@ public class OBJ_CookingStation extends Station {
     // Threading di Station
     private Thread stationThread;
     private volatile boolean isHeating = false;
+    private Sound cookingSound = new Sound();
 
     public OBJ_CookingStation() {
         super("Cooking Station");
@@ -59,6 +61,11 @@ public class OBJ_CookingStation extends Station {
     private void startCookingThread(OBJ_FryingPan pan) {
         isHeating = true;
         
+        // START SOUND
+        cookingSound.setFile(4);
+        cookingSound.play();
+        cookingSound.loop();
+        
         stationThread = new Thread(() -> {
             Logger.log("Stove ON.");
             long lastTime = System.currentTimeMillis();
@@ -79,6 +86,9 @@ public class OBJ_CookingStation extends Station {
 
                 try { Thread.sleep(100); } catch (InterruptedException e) { break; }
             }
+            
+            // STOP SOUND
+            cookingSound.stop();
             Logger.log("Stove OFF.");
         }, "Stove-Thread");
         
@@ -87,6 +97,7 @@ public class OBJ_CookingStation extends Station {
 
     public void stopCookingThread() {
         isHeating = false;
+        cookingSound.stop(); // Force Stop
         try {
             if (stationThread != null && stationThread.isAlive()) {
                 stationThread.join(100);

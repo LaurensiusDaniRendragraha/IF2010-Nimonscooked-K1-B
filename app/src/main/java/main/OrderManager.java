@@ -70,6 +70,7 @@ public class OrderManager implements Runnable{
                         order.update(); 
                         if (order.isExpired()) {
                             System.out.println("Order Expired!");
+                            gp.playSE(2); // FAIL SOUND
                             
                             // --- LOGIC PENALTY & FAIL ---
                             gp.score = Math.max(0, gp.score - order.getPenalty());
@@ -169,6 +170,7 @@ public class OrderManager implements Runnable{
     // Method ini dipanggil oleh ServingCounter SETELAH 10 detik
     public void finalizeOrder(Order order, boolean success) {
         if (success) {
+            gp.playSE(1); // SUCCESS SOUND
             gp.score += order.getReward();
             gp.successfulOrders++;
             gp.consecutiveFailedOrders = 0;
@@ -177,6 +179,7 @@ public class OrderManager implements Runnable{
             activeOrders.remove(order);
             spawnNewOrder(); // Spawn pengganti
         } else {
+            gp.playSE(2); // FAIL SOUND
             // Penalti salah resep
             gp.score = Math.max(0, gp.score - 10);
             gp.showNotification("WRONG DISH! -10", Color.RED);

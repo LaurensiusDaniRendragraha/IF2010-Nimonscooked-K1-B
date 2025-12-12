@@ -426,6 +426,7 @@ public class Chef {
         }
         if (s instanceof OBJ_TrashStation) {
             ((OBJ_TrashStation)s).openLid();
+            gp.playSE(6); // TRASH SOUND
             heldItem = null;
             return true;
         }

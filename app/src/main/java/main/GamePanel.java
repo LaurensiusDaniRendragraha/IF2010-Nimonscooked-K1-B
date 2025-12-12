@@ -80,6 +80,7 @@ public class GamePanel extends JPanel implements Runnable{
     // Result Status
     public boolean isStagePassed = false;
     public String failReason = ""; // "Time's Up" atau "Too Many Failed Orders"
+    public int resultScreenTimer = 0;
 
     Thread gameThread;
 
@@ -117,7 +118,7 @@ public class GamePanel extends JPanel implements Runnable{
 
     public void setupGame() {
         this.aSetter.setObject();
-        playMusic(0);
+        playMusic(8); // Title Sound
         this.gameState = this.titleState;
     }
 
@@ -173,7 +174,6 @@ public class GamePanel extends JPanel implements Runnable{
         this.chef = chef1;
 
         stopMusic();
-        playMusic(0); 
     }
 
     public void startGameThread() {
@@ -272,12 +272,13 @@ public class GamePanel extends JPanel implements Runnable{
         this.gameState = resultState;
         this.isStagePassed = passed;
         this.failReason = reason;
+        this.resultScreenTimer = 0;
         
         stopMusic();
         orderManager.stop(); 
         
-        // Play SFX Win/Lose (Optional)
-        // if(passed) playSE(winSound); else playSE(loseSound);
+        // Play SFX
+        playSE(7); // General Game Over / Result Sound
     }
 
     public void switchChef() {
@@ -321,8 +322,10 @@ public class GamePanel extends JPanel implements Runnable{
         g2.dispose();
     }
 
-    private void playMusic(int i) {
+    public void playMusic(int i) {
+        stopMusic(); // Stop previous music before playing new one
         this.music.setFile(i);
+        this.music.setVolume(-15.0f); // Turunkan volume musik background
         this.music.play();
         this.music.loop();
     }

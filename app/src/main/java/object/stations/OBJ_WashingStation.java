@@ -10,6 +10,7 @@ import javax.imageio.ImageIO;
 import entity.chef.Chef;
 import main.GamePanel;
 import main.Logger;
+import main.Sound;
 import object.items.kitchen_utensils.OBJ_Plate;
 
 public class OBJ_WashingStation extends Station {
@@ -23,6 +24,7 @@ public class OBJ_WashingStation extends Station {
     public volatile boolean isWashing = false;
     private Chef currentChef;
     private Thread washingThread;
+    private Sound washingSound = new Sound();
 
     public OBJ_WashingStation() {
         super("Washing Station");
@@ -51,6 +53,11 @@ public class OBJ_WashingStation extends Station {
         this.isWashing = true;
         this.currentChef.isBusy = true;
 
+        // START SOUND
+        washingSound.setFile(5);
+        washingSound.play();
+        washingSound.loop();
+
         // --- LOGIC RESUME ---
         final long timeAlreadySpent = (long) ((progress / 100.0) * TIME_PER_PLATE_MS);
 
@@ -74,6 +81,7 @@ public class OBJ_WashingStation extends Station {
                     if (!currentChef.isBusy) {
                         Logger.log("Washing PAUSED.");
                         isWashing = false;
+                        washingSound.stop(); // STOP SOUND
                         return;
                     }
 
@@ -105,6 +113,7 @@ public class OBJ_WashingStation extends Station {
     public void stopAction() {
         isWashing = false;
         progress = 0;
+        washingSound.stop(); // STOP SOUND
         dirtyPlates.clear(); // Kosongkan antrian
         if (currentChef != null) {
             currentChef.isBusy = false;
@@ -125,6 +134,7 @@ public class OBJ_WashingStation extends Station {
     private void finishWashing() {
         isWashing = false;
         progress = 0;
+        washingSound.stop(); // STOP SOUND
         if (currentChef != null) {
             currentChef.isBusy = false;
             currentChef = null;

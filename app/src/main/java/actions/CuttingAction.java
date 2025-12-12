@@ -37,7 +37,7 @@ public class CuttingAction extends Action {
             // -------------------------------
 
             if (ing.getIngredientState() == IngredientState.RAW) {
-                cutStation.startAction(chef);
+                cutStation.startAction(chef, gp);
                 return true; // Action berhasil dipicu
             }
         }

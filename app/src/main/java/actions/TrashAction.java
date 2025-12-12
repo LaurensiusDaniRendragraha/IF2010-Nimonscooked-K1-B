@@ -32,6 +32,7 @@ public class TrashAction extends Action {
                     
                     // TRIGGER ANIMASI
                     trashStation.openLid(); 
+                    gp.playSE(6); // TRASH SOUND
                     
                     System.out.println("Trashed contents of " + utensil.name);
                     return true;
@@ -44,6 +45,7 @@ public class TrashAction extends Action {
                 
                 // TRIGGER ANIMASI
                 trashStation.openLid();
+                gp.playSE(6); // TRASH SOUND
                 
                 return true;
             }

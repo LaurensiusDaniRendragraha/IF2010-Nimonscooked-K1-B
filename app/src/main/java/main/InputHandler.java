@@ -65,6 +65,8 @@ public class InputHandler implements KeyListener{
                 else gp.targetScore = 500; 
 
                 gp.gameState = gp.playState; // MASUK KE GAMEPLAY
+                gp.stopMusic();
+                gp.playMusic(0); // GAMEPLAY MUSIC
                 gp.orderManager.start();     // START ORDER
             }
             if (code == KeyEvent.VK_ESCAPE) {
@@ -122,6 +124,7 @@ public class InputHandler implements KeyListener{
                 else if (gp.ui.commandNum == 1) { // QUIT TO TITLE
                     gp.gameState = gp.titleState;
                     gp.resetGame(); // Reset semua progress saat quit
+                    gp.playMusic(8); // TITLE MUSIC
                     gp.ui.commandNum = 0;
                     // Reset cursor title screen
                 }
@@ -134,16 +137,19 @@ public class InputHandler implements KeyListener{
 
         // --- RESULT STATE (WIN/LOSE) ---
         else if (gp.gameState == gp.resultState) {
+            
             if (code == KeyEvent.VK_ENTER) {
                 // RETRY
                 gp.resetGame();
                 gp.gameState = gp.playState;
+                gp.playMusic(0); // GAMEPLAY MUSIC
                 gp.orderManager.start();
             }
             if (code == KeyEvent.VK_ESCAPE) {
                 // BACK TO MENU
                 gp.resetGame();
                 gp.gameState = gp.titleState;
+                gp.playMusic(8); // TITLE MUSIC
             }
         }
     }
