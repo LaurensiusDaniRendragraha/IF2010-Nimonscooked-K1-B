@@ -217,6 +217,11 @@ public class GamePanel extends JPanel implements Runnable{
                 return;
             }
 
+            if (score >= targetScore) {
+                finishStage(true, "Target Reached!");
+                return;
+            }
+            
             // 2. SWITCH CHEF LOGIC
             if (inputH.bPressed) {
                 switchChef();
