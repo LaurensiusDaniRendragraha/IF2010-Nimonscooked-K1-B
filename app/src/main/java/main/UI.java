@@ -4,11 +4,11 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
-import java.awt.image.BufferedImage; // Import ini
-import java.io.IOException; // Import ini
+import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.util.List;
 
-import javax.imageio.ImageIO; // Import ini
+import javax.imageio.ImageIO;
 
 import entity.chef.Chef;
 import order.Order;

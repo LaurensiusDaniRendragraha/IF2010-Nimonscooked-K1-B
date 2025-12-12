@@ -25,11 +25,9 @@ public abstract class Item extends GameObject {
 
     @Override
     public void draw(Graphics2D g2, GamePanel gp) {
+        
         if (image != null) {
-            // --- FIX UKURAN GAMBAR ---
-            // SEBELUMNYA: image.getWidth() * 3; (Cocok untuk gambar 16x16 -> 48x48)
-            // SEKARANG: Gambar sudah 48x48. Jangan dikali 3 lagi.
-            
+
             // Kita paksa ukurannya mengikuti ukuran Tile game (biasanya 48x48)
             int imageWidth = gp.tileSize; 
             int imageHeight = gp.tileSize;

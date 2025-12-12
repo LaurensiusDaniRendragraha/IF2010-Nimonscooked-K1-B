@@ -76,7 +76,6 @@ public class OrderManager implements Runnable{
                             gp.score = Math.max(0, gp.score - order.getPenalty());
                             gp.failedOrders++;
                             gp.consecutiveFailedOrders++; // Tambah streak gagal
-                            // ----------------------------
 
                             activeOrders.remove(order);
                             spawnNewOrder();

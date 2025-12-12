@@ -65,7 +65,7 @@ public class OBJ_FryingPan extends KitchenUtensil implements CookingDevice {
         }
     }
 
-    // --- METHOD BARU: Dipanggil oleh CookingStation ---
+    // Nanti dipanggil oleh CookingStation
     public void simulateCooking(long durationMS) {
         if (contents.isEmpty()) return;
 

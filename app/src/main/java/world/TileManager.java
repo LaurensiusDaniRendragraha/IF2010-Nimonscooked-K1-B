@@ -97,10 +97,6 @@ public class TileManager {
 
     // method yang jika di panggil akan nge draw image ke screen kita nantinya
     public void draw (Graphics2D g2) {
-        
-        // g2.drawImage(this.tiles[0].image, 0, 0, gp.tileSize, gp.tileSize, null);
-        // g2.drawImage(this.tiles[0].image, 48, 0, gp.tileSize, gp.tileSize, null);
-        // g2.drawImage(this.tiles[0].image, 96, 0, gp.tileSize, gp.tileSize, null);
 
         int col = 0; // col ke berapa
         int row = 0; // row ke berapa

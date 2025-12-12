@@ -105,7 +105,6 @@ public class OBJ_CookingStation extends Station {
         } catch (InterruptedException e) {}
     }
 
-    // ... (Method draw dan drawCookingUI TETAP SAMA seperti sebelumnya) ...
     @Override
     public void draw(Graphics2D g2, GamePanel gp) {
         if (image != null) g2.drawImage(image, screenX, screenY, gp.tileSize, gp.tileSize, null);

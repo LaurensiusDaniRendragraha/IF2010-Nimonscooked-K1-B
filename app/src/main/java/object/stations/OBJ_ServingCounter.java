@@ -8,7 +8,6 @@ import javax.imageio.ImageIO;
 
 import main.Main;
 import main.GamePanel;
-// import main.Logger;
 import object.items.kitchen_utensils.OBJ_Plate;
 import order.Order;
 

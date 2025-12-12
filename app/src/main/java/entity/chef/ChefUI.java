@@ -74,18 +74,6 @@ public class ChefUI extends Entity {
             super.downDash = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_down_dash.png"));
             super.leftDash = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_left_dash2.png"));
             super.rightDash = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_right_dash2.png"));
-
-            // LOAD IMAGE HOLDING (Tangan Diangkat)
-            // super.upHold    = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_up_hold.png"));
-            // super.downHold  = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_down_hold.png"));
-            // super.leftHold  = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_left_hold.png"));
-            // super.rightHold = ImageIO.read(getClass().getResourceAsStream("/asset/chefAsset/chef_right_hold.png"));
-            
-            // chef holding utensil (plate or frying pan)
-
-            // chef holding utensil + ingredient/dish
-
-            // chef holding ingredient
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -242,9 +230,6 @@ public class ChefUI extends Entity {
 
     public void draw(Graphics2D g2) {
         BufferedImage image = null;
-
-        // CEK APAKAH CHEF BAWA ITEM?
-        // boolean isHolding = (chef.heldItem != null);
 
         // LOGIKA PEMILIHAN GAMBAR
         // Prioritas 1: Jika sedang Dash, pakai gambar Dash
