@@ -24,6 +24,11 @@ public class OBJ_WashingStation_Output extends Station {
     }
 
     public void addCleanPlate(OBJ_Plate plate) {
+        if (cleanPlates.contains(plate)) {
+            System.out.println("Glitch Prevented: Duplicate clean plate rejected.");
+            return;
+        }
+        
         plate.setClean(true);
         cleanPlates.push(plate);
     }

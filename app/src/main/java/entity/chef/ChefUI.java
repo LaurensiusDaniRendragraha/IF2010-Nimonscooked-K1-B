@@ -151,7 +151,9 @@ public class ChefUI extends Entity {
 
             // Check Object Collision (Hanya untuk stop movement)
             // Kita simpan index object di depan untuk interaksi nanti
-            gp.cChecker.checkObject(this, true);
+            gp.cChecker.checkStation(this, true);
+            gp.cChecker.checkEntity(this, gp.chefUIs);
+            gp.cChecker.checkItem(this);
 
             // Move if no collision
             if (!collisionOn) {
@@ -174,7 +176,9 @@ public class ChefUI extends Entity {
                         
                         // Cek collision dengan jarak baru
                         gp.cChecker.checkTile(this);
-                        gp.cChecker.checkObject(this, true);
+                        gp.cChecker.checkStation(this, true);
+                        gp.cChecker.checkEntity(this, gp.chefUIs);
+                        gp.cChecker.checkItem(this);
                         
                         // Jika jarak ini aman (tidak nabrak)
                         if (!collisionOn) {
@@ -214,7 +218,7 @@ public class ChefUI extends Entity {
 
         // 4. INTERACTION LOGIC (PICKUP / DROP)
         // Cek object di depan chef
-        int objIndex = gp.cChecker.checkObject(this, true);
+        int objIndex = gp.cChecker.checkStation(this, true);
         // Jika tombol Enter ditekan, panggil logic di class Chef
         if (inputH.enterPressed) { 
             // Kirim posisi (x, y) dan arah (direction) ChefUI ke Logic

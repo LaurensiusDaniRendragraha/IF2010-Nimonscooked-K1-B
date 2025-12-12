@@ -1,6 +1,8 @@
 package object.items;
 
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
+
 import main.GamePanel;
 import object.GameObject;
 
@@ -10,6 +12,11 @@ public abstract class Item extends GameObject {
 
     public Item (String name) {
         super.name = name;
+
+        super.solidArea = new Rectangle(8, 8, 32, 32);
+        
+        super.solidAreaDefaultX = solidArea.x;
+        super.solidAreaDefaultY = solidArea.y;
     }
 
     public String getName() {
@@ -19,18 +26,18 @@ public abstract class Item extends GameObject {
     @Override
     public void draw(Graphics2D g2, GamePanel gp) {
         if (image != null) {
-            // 1. Ambil ukuran asli gambar (misal 15x15 atau 20x20)
-            // Kita kalikan dengan scale game (3) agar pixel art-nya tetap tajam
-            // Jadi 15x15 pixel art -> 45x45 di layar
-            int imageWidth = image.getWidth() * 3; // Asumsi scale game kamu 3
-            int imageHeight = image.getHeight() * 3;
+            // --- FIX UKURAN GAMBAR ---
+            // SEBELUMNYA: image.getWidth() * 3; (Cocok untuk gambar 16x16 -> 48x48)
+            // SEKARANG: Gambar sudah 48x48. Jangan dikali 3 lagi.
+            
+            // Kita paksa ukurannya mengikuti ukuran Tile game (biasanya 48x48)
+            int imageWidth = gp.tileSize; 
+            int imageHeight = gp.tileSize;
 
-            // 2. Hitung posisi tengah agar item ada di center tile
-            // Rumus: Posisi Awal + (Setengah Tile - Setengah Gambar)
+            // Hitung posisi tengah (tetap berguna jika nanti ada gambar yang sedikit lebih kecil dari 48)
             int centeredX = screenX + (gp.tileSize - imageWidth) / 2;
             int centeredY = screenY + (gp.tileSize - imageHeight) / 2;
 
-            // 3. Gambar dengan ukuran yang sudah di-scale (bukan ditarik paksa ke 48x48)
             g2.drawImage(image, centeredX, centeredY, imageWidth, imageHeight, null);
         }
     }

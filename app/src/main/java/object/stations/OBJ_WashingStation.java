@@ -36,6 +36,11 @@ public class OBJ_WashingStation extends Station {
     }
 
     public void addDirtyPlate(OBJ_Plate plate) {
+        if (dirtyPlates.contains(plate)) {
+            System.out.println("Glitch Prevented: Duplicate dirty plate rejected.");
+            return;
+        }
+        
         if (!plate.isClean()) dirtyPlates.push(plate);
     }
 
@@ -95,6 +100,16 @@ public class OBJ_WashingStation extends Station {
 
         washingThread = new Thread(washingTask, "Washing-Thread-" + chef.id);
         washingThread.start();
+    }
+
+    public void stopAction() {
+        isWashing = false;
+        progress = 0;
+        dirtyPlates.clear(); // Kosongkan antrian
+        if (currentChef != null) {
+            currentChef.isBusy = false;
+            currentChef = null;
+        }
     }
 
     private synchronized void processOnePlate() {

@@ -1,6 +1,3 @@
-// Class ini basically yang nge handlu semua input dari keyboard 
-// WASD dan lain lain nanti
-
 package main;
 
 import java.awt.event.KeyEvent;
@@ -8,7 +5,7 @@ import java.awt.event.KeyListener;
 
 public class InputHandler implements KeyListener{
 
-    GamePanel gp; // Butuh referensi ke GamePanel untuk cek state
+    GamePanel gp; 
     public boolean upPressed, downPressed, leftPressed, rightPressed, enterPressed, spacePressed, qPressed, bPressed, vPressed;;
 
     public InputHandler(GamePanel gp) {
@@ -16,8 +13,7 @@ public class InputHandler implements KeyListener{
     }
 
     @Override
-    public void keyTyped(KeyEvent e) {
-    }
+    public void keyTyped(KeyEvent e) {}
 
     @Override
     public void keyPressed(KeyEvent e) {
@@ -27,73 +23,99 @@ public class InputHandler implements KeyListener{
         // --- TITLE STATE ---
         if (gp.gameState == gp.titleState) {
             
-            // Navigasi Menu (Naik/Turun)
             if (code == KeyEvent.VK_W || code == KeyEvent.VK_UP) {
                 gp.ui.commandNum--;
-                if (gp.ui.commandNum < 0) {
-                    gp.ui.commandNum = 1; // Loop ke bawah (Quit)
-                }
+                if (gp.ui.commandNum < 0) gp.ui.commandNum = 2; 
             }
             if (code == KeyEvent.VK_S || code == KeyEvent.VK_DOWN) {
                 gp.ui.commandNum++;
-                if (gp.ui.commandNum > 1) {
-                    gp.ui.commandNum = 0; // Loop ke atas (New Game)
-                }
+                if (gp.ui.commandNum > 2) gp.ui.commandNum = 0; 
             }
 
-            // Eksekusi Pilihan
             if (code == KeyEvent.VK_ENTER) {
-                if (gp.ui.commandNum == 0) {
-                    // NEW GAME
+                if (gp.ui.commandNum == 0) { // START GAME
                     gp.gameState = gp.playState; 
-
-                    // Karena thread dimatikan saat Game Over, kita harus nyalakan lagi.
                     gp.orderManager.start(); 
-
-                    // gp.playMusic(1); // Uncomment jika ada lagu gameplay
                 }
-                if (gp.ui.commandNum == 1) {
-                    // QUIT
+                if (gp.ui.commandNum == 1) { // HOW TO PLAY
+                    gp.gameState = gp.howToPlayState;
+                }
+                if (gp.ui.commandNum == 2) { // QUIT
                     System.exit(0);
                 }
+            }
+        }
+        
+        // --- HOW TO PLAY STATE ---
+        else if (gp.gameState == gp.howToPlayState) {
+            if (code == KeyEvent.VK_ENTER || code == KeyEvent.VK_ESCAPE) {
+                gp.gameState = gp.titleState;
             }
         }
 
         // --- PLAY STATE ---
         else if (gp.gameState == gp.playState) {
             switch (code) {
-                case KeyEvent.VK_W: upPressed = true; break; // UP CHEF MOVEMENT
-                case KeyEvent.VK_S: downPressed = true; break; // DOWN CHEF MOVEMENT
-                case KeyEvent.VK_A: leftPressed = true; break; // LEFT CHEF MOVEMENT
-                case KeyEvent.VK_D: rightPressed = true; break; // RIGHT CHEF MOVEMENT
-                case KeyEvent.VK_ENTER: enterPressed = true; break; // INTERACT WITH STATION N ITEMS
-                case KeyEvent.VK_SPACE: spacePressed = true; break; // DASH IF COMBINED WITH WASD
-                case KeyEvent.VK_Q: qPressed = true; break; // DROP ITEM (INGREDIENT, KITCHEN UTENSIL)
-                case KeyEvent.VK_B: bPressed = true; break; // SWITCH CHEF
+                case KeyEvent.VK_W: upPressed = true; break; 
+                case KeyEvent.VK_S: downPressed = true; break; 
+                case KeyEvent.VK_A: leftPressed = true; break; 
+                case KeyEvent.VK_D: rightPressed = true; break; 
+                case KeyEvent.VK_ENTER: enterPressed = true; break; 
+                case KeyEvent.VK_SPACE: spacePressed = true; break; 
+                case KeyEvent.VK_Q: qPressed = true; break; 
+                case KeyEvent.VK_B: bPressed = true; break; 
                 case KeyEvent.VK_V: vPressed = true; break;
                 
-                // PAUSE GAME
                 case KeyEvent.VK_P: 
                 case KeyEvent.VK_ESCAPE:
                     gp.gameState = gp.pauseState; 
+                    gp.ui.commandNum = 0; // Reset cursor ke "Resume"
                     break;
             }
         }
 
         // --- PAUSE STATE ---
         else if (gp.gameState == gp.pauseState) {
-            if (code == KeyEvent.VK_P || code == KeyEvent.VK_ESCAPE) {
-                gp.gameState = gp.playState; // Resume Game
+            
+            // Navigasi Menu Pause
+            if (code == KeyEvent.VK_W || code == KeyEvent.VK_UP) {
+                gp.ui.commandNum--;
+                if (gp.ui.commandNum < 0) gp.ui.commandNum = 1;
+            }
+            if (code == KeyEvent.VK_S || code == KeyEvent.VK_DOWN) {
+                gp.ui.commandNum++;
+                if (gp.ui.commandNum > 1) gp.ui.commandNum = 0;
+            }
+
+            // Eksekusi Pilihan
+            if (code == KeyEvent.VK_ENTER) {
+                if (gp.ui.commandNum == 0) { // RESUME
+                    gp.gameState = gp.playState;
+                }
+                else if (gp.ui.commandNum == 1) { // QUIT TO TITLE
+                    gp.gameState = gp.titleState;
+                    gp.resetGame(); // Reset semua progress saat quit
+                    gp.ui.commandNum = 0;
+                    // Reset cursor title screen
+                }
+            }
+            // Shortcut: ESC untuk Resume langsung
+            if (code == KeyEvent.VK_ESCAPE) {
+                gp.gameState = gp.playState; 
             }
         }
 
-        // --- GAME OVER STATE ---
-        else if (gp.gameState == gp.gameOverState) {
+        // --- RESULT STATE (WIN/LOSE) ---
+        else if (gp.gameState == gp.resultState) {
             if (code == KeyEvent.VK_ENTER) {
-                // 1. Reset semua variabel game
+                // RETRY
                 gp.resetGame();
-                
-                // 2. Kembali ke Title Screen
+                gp.gameState = gp.playState;
+                gp.orderManager.start();
+            }
+            if (code == KeyEvent.VK_ESCAPE) {
+                // BACK TO MENU
+                gp.resetGame();
                 gp.gameState = gp.titleState;
             }
         }
@@ -109,12 +131,10 @@ public class InputHandler implements KeyListener{
             case KeyEvent.VK_A: leftPressed = false; break;
             case KeyEvent.VK_D: rightPressed = false; break;
             case KeyEvent.VK_ENTER: enterPressed = false; break;
-            // case KeyEvent.VK_C: enterPressed = false; break;
             case KeyEvent.VK_SPACE: spacePressed = false; break;
             case KeyEvent.VK_Q: qPressed = false; break;
             case KeyEvent.VK_B: bPressed = false; break;
             case KeyEvent.VK_V: vPressed = false; break;
         }
     }
-    
 }

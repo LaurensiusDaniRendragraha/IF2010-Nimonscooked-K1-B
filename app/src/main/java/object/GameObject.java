@@ -31,16 +31,3 @@ public abstract class GameObject {
         g2.drawImage(this.image, this.screenX, this.screenY, gp.tileSize, gp.tileSize, null);
     }
 }
-
-
-
-/*
-C (CuttingStation), A (AssemblyStation), 
-R (CookingStation), S (ServingCounter), 
-T (TrashStation)
-P (PlateStorage), I (IngredientStorage), 
-
-
-W(WasingStation???)
-
-*/

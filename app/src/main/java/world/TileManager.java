@@ -41,37 +41,15 @@ public class TileManager {
         try {
             
             this.tiles[0] = new Tile();
-            this.tiles[0].image = ImageIO.read(getClass().getResourceAsStream("/asset/tileAsset/kitchen_tile4.png"));
+            this.tiles[0].image = ImageIO.read(getClass().getResourceAsStream("/asset/tileAsset/kitchen_tile.png"));
 
             this.tiles[1] = new Tile();
-            this.tiles[1].image = ImageIO.read(getClass().getResourceAsStream("/asset/wallAsset/kitchen_wall2.png"));
+            this.tiles[1].image = ImageIO.read(getClass().getResourceAsStream("/asset/wallAsset/kitchen_wall.png"));
             this.tiles[1].collision = true;
             
             this.tiles[2] = new Tile();
             this.tiles[2].image = ImageIO.read(getClass().getResourceAsStream("/asset/wallAsset/all_black.png"));
             this.tiles[2].collision = true;
-
-            this.tiles[3] = new Tile();
-            this.tiles[3].image = ImageIO.read(getClass().getResourceAsStream("/asset/stationsAsset/testingStations.png"));
-            this.tiles[3].collision = true;
-
-            // this.tiles[3] = new Tile();
-            // this.tiles[3].image = ImageIO.read(getClass().getResourceAsStream("/asset/tileAsset/station.png"));
-
-            // this.tiles[4] = new Tile();
-            // this.tiles[4].image = ImageIO.read(getClass().getResourceAsStream("/asset/tileAsset/station.png"));
-
-            // this.tiles[5] = new Tile();
-            // this.tiles[5].image = ImageIO.read(getClass().getResourceAsStream("/asset/tileAsset/station.png"));
-
-            // this.tiles[6] = new Tile();
-            // this.tiles[6].image = ImageIO.read(getClass().getResourceAsStream("/asset/tileAsset/station.png"));
-
-            // this.tiles[7] = new Tile();
-            // this.tiles[7].image = ImageIO.read(getClass().getResourceAsStream("/asset/tileAsset/station.png"));
-
-            // this.tiles[8] = new Tile();
-            // this.tiles[8].image = ImageIO.read(getClass().getResourceAsStream("/asset/tileAsset/station.png"));
         } catch (IOException e) {
             e.printStackTrace();
         }

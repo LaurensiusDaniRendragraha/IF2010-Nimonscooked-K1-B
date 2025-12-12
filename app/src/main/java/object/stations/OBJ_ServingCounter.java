@@ -42,6 +42,11 @@ public class OBJ_ServingCounter extends Station {
                 e.printStackTrace();
             }
 
+            // Jika pp sudah tidak ada di list (karena di-reset), batalkan aksi
+            if (!pendingPlates.contains(pp)) {
+                return; 
+            }
+
             // 4. Setelah 10 Detik:
 
             plate.clearContents(); 
@@ -59,6 +64,13 @@ public class OBJ_ServingCounter extends Station {
             pendingPlates.remove(pp);
 
         }, "Serving-Timer-Thread").start();
+    }
+
+    public void reset() {
+        // Membersihkan list. 
+        // Efeknya: Thread yang sedang tidur (sleep), pas bangun nanti akan ngecek list ini.
+        // Karena piringnya sudah dihapus dari list, thread tersebut akan batal mengembalikan piring ke storage.
+        pendingPlates.clear(); 
     }
 
     @Override

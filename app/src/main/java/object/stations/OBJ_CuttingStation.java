@@ -84,6 +84,16 @@ public class OBJ_CuttingStation extends Station {
         cuttingThread.start();
     }
 
+    public void stopAction() {
+        isCutting = false;
+        progress = 0;
+        if (currentChef != null) {
+            currentChef.isBusy = false;
+            currentChef = null;
+        }
+        // Thread akan mati sendiri karena loop while(progress < 100) mengecek isCutting
+    }
+
     // Synchronized untuk mencegah race condition saat mengubah state item
     private synchronized void completeCutting() {
         if (itemOnTop instanceof Ingredient) {

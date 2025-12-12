@@ -6,6 +6,9 @@
 package main;
 
 import entity.Entity;
+import object.items.ingredients.Ingredient;
+import object.items.kitchen_utensils.KitchenUtensil;
+import object.stations.Station;
 
 public class CollisionChecker {
 
@@ -65,7 +68,7 @@ public class CollisionChecker {
         }
     }
 
-    public int checkObject(Entity entity, boolean chef) {
+    public int checkStation(Entity entity, boolean chef) {
 
         int index = 999;
 
@@ -181,77 +184,85 @@ public class CollisionChecker {
         }
         return index;
     }
-}
 
+    public int checkItem(Entity entity) {
+        int index = 999;
 
-/*
-for (int i = 0; i < gp.obj.length; i++) {
-            if (gp.stations[i] != null) {
+        // 1. CEK INGREDIENTS (Selalu ada di lantai jika ada di list ini)
+        for (int i = 0; i < gp.activeIngredients.size(); i++) {
+            Ingredient item = gp.activeIngredients.get(i);
+            
+            if (item != null) {
+                // Get entity solid area position
+                entity.solidArea.x = entity.x + entity.solidArea.x;
+                entity.solidArea.y = entity.y + entity.solidArea.y;
 
-                // Get entity's solid area position
-                entity.solidArea.x = entity.x + entity.solidArea.x; // This entity.solidArea.x is the boundary box for the rectangle's x
-                entity.solidArea.y = entity.y + entity.solidArea.y; // same as top
-
-                // Get the object's solid area position
-                gp.obj[i].solidArea.x = gp.obj[i].screenX + gp.obj[i].solidArea.x;
-                gp.obj[i].solidArea.y = gp.obj[i].screenY + gp.obj[i].solidArea.y;
+                // Get item solid area position
+                item.solidArea.x = item.screenX + item.solidArea.x;
+                item.solidArea.y = item.screenY + item.solidArea.y;
 
                 switch (entity.direction) {
-                    case "up":
-                        entity.solidArea.y -= entity.speed;
-                        if (entity.solidArea.intersects(gp.obj[i].solidArea)) { // basically that intersects method from the rectangle object is checking wether or not the two object is intersecting with each other or not // or just is it colliding or not i guess
-                            System.out.println("up collision!");
-                            if (gp.obj[i].collision == true) {
-                                entity.collisionOn = true;
-                            }
-                            if (chef == true) { // ini chef == true sebenernya cuman dipakai kalau si chef1 itu mau collision dengan chef2 (basically interacts dengan chef lainnya, tapi dalam kasus kita, 2 chef itu tidak berinteraksi satu sama lain sama sekali, jadi mungkin ini agak unnecesarry kayaknya)
-                                index = i;
-                            }
-                        }
-                        break;
-                    case "down":
-                        entity.solidArea.y += entity.speed;
-                        if (entity.solidArea.intersects(gp.obj[i].solidArea)) { // basically that intersects method from the rectangle object is checking wether or not the two object is intersecting with each other or not // or just is it colliding or not i guess
-                            System.out.println("down collision!");
-                            if (gp.obj[i].collision == true) {
-                                entity.collisionOn = true;
-                            }
-                            if (chef == true) {
-                                index = i;
-                            }
-                        }
-                        break;
-                    case "left":
-                        entity.solidArea.x -= entity.speed;
-                        if (entity.solidArea.intersects(gp.obj[i].solidArea)) { // basically that intersects method from the rectangle object is checking wether or not the two object is intersecting with each other or not // or just is it colliding or not i guess
-                            System.out.println("left collision!");
-                            if (gp.obj[i].collision == true) {
-                                entity.collisionOn = true;
-                            }
-                            if (chef == true) {
-                                index = i;
-                            }
-                        }
-                        break;
-                    case "right":
-                        entity.solidArea.x += entity.speed;
-                        if (entity.solidArea.intersects(gp.obj[i].solidArea)) { // basically that intersects method from the rectangle object is checking wether or not the two object is intersecting with each other or not // or just is it colliding or not i guess
-                            System.out.println("right collision!");
-                            if (gp.obj[i].collision == true) {
-                                entity.collisionOn = true;
-                            }
-                            if (chef == true) {
-                                index = i;
-                            }
-                        }
-                        break;
+                    case "up": entity.solidArea.y -= entity.speed; break;
+                    case "down": entity.solidArea.y += entity.speed; break;
+                    case "left": entity.solidArea.x -= entity.speed; break;
+                    case "right": entity.solidArea.x += entity.speed; break;
                 }
 
-                // set it to default again to stop it from infinitely incrementing
+                if (entity.solidArea.intersects(item.solidArea)) {
+                    entity.collisionOn = true; // BLOCK PLAYER
+                    index = i;
+                }
+
+                // Reset
                 entity.solidArea.x = entity.solidAreaDefaultX;
                 entity.solidArea.y = entity.solidAreaDefaultY;
-                gp.obj[i].solidArea.x = gp.obj[i].solidAreaDefaultX;
-                gp.obj[i].solidArea.y = gp.obj[i].solidAreaDefaultY;
+                item.solidArea.x = item.solidAreaDefaultX;
+                item.solidArea.y = item.solidAreaDefaultY;
             }
         }
-*/
+
+        // 2. CEK UTENSILS (Hanya yang di lantai)
+        for (int i = 0; i < gp.utensils.size(); i++) {
+            KitchenUtensil item = gp.utensils.get(i);
+
+            // Filter: Cek apakah item ini benar-benar di lantai?
+            boolean isHeld = (gp.chef1.heldItem == item || gp.chef2.heldItem == item);
+            boolean onStation = false;
+            for(Station s : gp.stations) { 
+                if(s != null && s.itemOnTop == item) {
+                    onStation = true; 
+                    break;
+                }
+            }
+
+            // Jika item TIDAK dipegang DAN TIDAK di station -> Berarti di lantai -> SOLID
+            if (item != null && !isHeld && !onStation) {
+                
+                entity.solidArea.x = entity.x + entity.solidArea.x;
+                entity.solidArea.y = entity.y + entity.solidArea.y;
+
+                item.solidArea.x = item.screenX + item.solidArea.x;
+                item.solidArea.y = item.screenY + item.solidArea.y;
+
+                switch (entity.direction) {
+                    case "up": entity.solidArea.y -= entity.speed; break;
+                    case "down": entity.solidArea.y += entity.speed; break;
+                    case "left": entity.solidArea.x -= entity.speed; break;
+                    case "right": entity.solidArea.x += entity.speed; break;
+                }
+
+                if (entity.solidArea.intersects(item.solidArea)) {
+                    entity.collisionOn = true; // BLOCK PLAYER
+                    index = i;
+                }
+
+                entity.solidArea.x = entity.solidAreaDefaultX;
+                entity.solidArea.y = entity.solidAreaDefaultY;
+                item.solidArea.x = item.solidAreaDefaultX;
+                item.solidArea.y = item.solidAreaDefaultY;
+            }
+        }
+
+        return index;
+    }
+}

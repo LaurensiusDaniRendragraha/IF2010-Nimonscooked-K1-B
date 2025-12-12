@@ -93,6 +93,11 @@ public class OBJ_PlateStorage extends Station {
     // Method ini dipanggil oleh ServingCounter setelah 10 detik
     // Sesuai notes: "Piring kotor... dikirim ke bagian paling atas stack"
     public void returnDirtyPlate(OBJ_Plate dirtyPlate) {
+        if (stack.contains(dirtyPlate)) {
+            System.out.println("Glitch Prevented: Duplicate plate rejected from storage.");
+            return;
+        }
+        
         dirtyPlate.setClean(false); // Pastikan statusnya kotor
         stack.push(dirtyPlate);
     }

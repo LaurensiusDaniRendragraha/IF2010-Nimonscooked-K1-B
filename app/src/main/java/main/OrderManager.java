@@ -2,7 +2,7 @@ package main;
 
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.CopyOnWriteArrayList; // Thread-safe List
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import object.items.Recipe;
 import object.items.ingredients.IngredientState;
@@ -12,7 +12,6 @@ import order.Order;
 public class OrderManager implements Runnable{
 
     GamePanel gp;
-    // Gunakan CopyOnWriteArrayList agar aman saat diakses UI (Main Thread) dan Logic (Order Thread) secara bersamaan
     public List<Order> activeOrders;
     public List<Recipe> availableRecipes;
     
@@ -20,18 +19,16 @@ public class OrderManager implements Runnable{
     private boolean isRunning = false;
     private Thread orderThread;
     
-    private final int SPAWN_INTERVAL_MS = 7000; // 7 Detik
+    private final int SPAWN_INTERVAL_MS = 7000; 
     private final int MAX_ORDERS = 5;
 
     public OrderManager(GamePanel gp) {
         this.gp = gp;
         this.activeOrders = new CopyOnWriteArrayList<>(); 
-        this.availableRecipes = new CopyOnWriteArrayList<>(); // Resep jarang berubah, tapi aman pakai ini
-        
+        this.availableRecipes = new CopyOnWriteArrayList<>(); 
         loadRecipes();
     }
 
-    // --- THREAD CONTROL ---
     public void start() {
         if (isRunning) return;
         isRunning = true;
@@ -49,27 +46,28 @@ public class OrderManager implements Runnable{
 
         while (isRunning) {
             try {
-                Thread.sleep(1000); // Update setiap 1 detik (Real-time)
+                Thread.sleep(1000); 
                 
-                // Hanya proses order jika sedang PLAY STATE
-                // Agar saat Pause atau Title, waktu order tidak berjalan.
                 if (gp.gameState == gp.playState) {
 
-                    // 1. Kurangi Waktu Order
+                    // 1. Update Orders
                     for (Order order : activeOrders) {
-                        order.update(); // Asumsi update() mengurangi detik, bukan frame // Kurangi 1 detik
+                        order.update(); 
                         if (order.isExpired()) {
                             System.out.println("Order Expired!");
+                            
+                            // --- LOGIC PENALTY & FAIL ---
                             gp.score = Math.max(0, gp.score - order.getPenalty());
-                            activeOrders.remove(order);
+                            gp.failedOrders++;
+                            gp.consecutiveFailedOrders++; // Tambah streak gagal
+                            // ----------------------------
 
-                            // Opsional: Langsung spawn pengganti jika expired
+                            activeOrders.remove(order);
                             spawnNewOrder();
                         }
                     }
 
-                    // 2. Spawn Order Baru
-                    // Logic: Jika kosong, spawn instant. Jika tidak, tunggu interval.
+                    // 2. Spawn Logic
                     if (activeOrders.isEmpty()) {
                          spawnNewOrder();
                          lastSpawnTime = System.currentTimeMillis();
@@ -79,35 +77,43 @@ public class OrderManager implements Runnable{
                             lastSpawnTime = System.currentTimeMillis();
                         }
                     }
-
                 }
-
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
+            } catch (InterruptedException e) { e.printStackTrace(); }
         }
-
-        // Jika loop while selesai (karena stop() dipanggil), baru thread mati.
-        System.out.println("Order Thread Stopped.");
     }
 
     private void spawnNewOrder() {
-        // Jangan spawn jika sudah penuh (Safety check)
         if (activeOrders.size() >= MAX_ORDERS) return;
         if (this.availableRecipes.isEmpty()) return;
 
         Random rand = new Random();
         Recipe randomRecipe = this.availableRecipes.get(rand.nextInt(this.availableRecipes.size()));
         
-        // Atribut Order: ID, Recipe, Time(60s), Reward(120), Penalty(50)
-        Order newOrder = new Order(orderIdCounter++, randomRecipe, 60, 120, 50);
+        // --- BALANCING REWARD/PENALTY BERDASARKAN RESEP ---
+        int timeLimit = 60;
+        int reward = 100;
+        int penalty = 30;
+
+        switch (randomRecipe.getName()) {
+            case "Classic Burger": // 2 Bahan
+                reward = 80; penalty = 30; timeLimit = 60;
+                break;
+            case "Cheese Burger": // 3 Bahan
+                reward = 100; penalty = 40; timeLimit = 70;
+                break;
+            case "BLT Burger": // 4 Bahan
+                reward = 120; penalty = 50; timeLimit = 80;
+                break;
+            case "Deluxe Burger": // 4 Bahan (Kompleks)
+                reward = 150; penalty = 60; timeLimit = 90;
+                break;
+        }
+
+        Order newOrder = new Order(orderIdCounter++, randomRecipe, timeLimit, reward, penalty);
         activeOrders.add(newOrder);
-        
-        System.out.println("New Order Spawned: " + randomRecipe.getName());
     }
 
     private void loadRecipes() {
-        // ... (Kode loadRecipes kamu sudah benar, biarkan saja) ...
         Recipe classicBurger = new Recipe("Classic Burger");
         classicBurger.addIngredient("Bun", IngredientState.RAW);
         classicBurger.addIngredient("Meat", IngredientState.COOKED);
@@ -136,8 +142,6 @@ public class OrderManager implements Runnable{
     }
 
     public boolean checkDish(OBJ_Plate plate) {
-        // Loop dari 0 (Depan) ke Belakang.
-        // Ini memenuhi syarat FIFO: Jika ada 2 order sama, yang index 0 (paling lama) yang diambil.
         for (Order order : activeOrders) {
             if (order.getRecipe().matches(plate)) {
                 completeOrder(order);
@@ -145,10 +149,11 @@ public class OrderManager implements Runnable{
             }
         }
         
+        // Salah Resep
         System.out.println("Wrong Dish! Penalty applied.");
-        gp.score -= 10; 
-        if (gp.score < 0) gp.score = 0;
-        
+        gp.score = Math.max(0, gp.score - 10);
+        // Salah resep tidak dihitung sebagai "Failed Order" yang mematikan game, 
+        // tapi mengurangi skor.
         return false; 
     }
 
@@ -156,21 +161,15 @@ public class OrderManager implements Runnable{
         System.out.println("Order Completed: " + order.getRecipe().getName());
         
         gp.score += order.getReward();
+        gp.successfulOrders++;
+        gp.consecutiveFailedOrders = 0; // RESET STREAK GAGAL
         
-        // Hapus order yang selesai
         activeOrders.remove(order);
-        
-        // Aturan: Satu selesai -> Satu muncul
         spawnNewOrder();
-    }
-
-    public List<Order> getActiveOrders() {
-        return activeOrders;
     }
 
     public void reset() {
         this.activeOrders.clear();
         this.orderIdCounter = 1;
-        // Thread tetap berjalan (alive), tapi karena activeOrders kosong, dia akan idle menunggu spawn time
     }
 }
