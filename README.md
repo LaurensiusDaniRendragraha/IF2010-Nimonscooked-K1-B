@@ -109,6 +109,7 @@ Sebelum memulai permainan, pemain dapat memilih tingkat kesulitan yang akan mene
 | **B** | **Switch Chef** | Mengganti kontrol antara Chef Kebin dan Chef Stewart. |
 | **SPACE** | **Dash** | Bergerak cepat (Sprint) untuk durasi singkat. |
 | **ESC** | **Pause / Back** | Menjeda permainan atau kembali ke menu sebelumnya. |
+| **P** | **Pause** | Menjeda permainan. |
 
 ### 🏆 Aturan Permainan (Rules)
 1.  **Goal:** Kumpulkan skor sebanyak mungkin dengan menyajikan makanan yang sesuai resep.
