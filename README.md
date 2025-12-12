@@ -1,10 +1,10 @@
 # 🍳🔪 Nimonscooked – Tugas Besar IF2010 OOP 2025
 
-Tugas Besar Mata Kuliah **IF2010** Pemrograman Berorientasi Objek
-
-Semester Ganjil 2025/2026 – Institut Teknologi Bandung
-
-By Kelompok K-1 B
+> Tugas Besar Mata Kuliah **IF2010** Pemrograman Berorientasi Objek
+> 
+> Semester Ganjil 2025/2026 – Institut Teknologi Bandung
+> 
+> By Kelompok K-1 B
 
 ## 📖 Deskripsi Permainan
 
@@ -21,21 +21,35 @@ Mari bantu kedua chef jago ini menyelamatkan negara dari bencana kelaparan! **HI
 
 ## 🛠️ Spesifikasi Teknis & Konsep OOP
 
-Game ini dibangun menggunakan bahasa pemrograman **Java** dengan menerapkan prinsip-prinsip **Object-Oriented Programming (OOP)** yang ketat. Berikut adalah konsep teknis yang diimplementasikan:
+Game ini dibangun menggunakan bahasa pemrograman **Java** dengan menerapkan prinsip-prinsip **Object-Oriented Programming (OOP)** yang ketat. Berikut adalah detail implementasi teknisnya:
 
-### Konsep Utama
-*   **Inheritance & Polymorphism:** Digunakan pada entitas game seperti `Chef`, `Station` (Cooking, Cutting, Washing), dan `Item` (Ingredient, Utensil).
-*   **Abstract Class & Interface:** Mendefinisikan kontrak untuk objek yang dapat berinteraksi (`Interactable`) dan state bahan makanan.
-*   **Generics:** Digunakan untuk penanganan tipe data yang fleksibel pada struktur data permainan.
-*   **Exceptions:** Penanganan error yang robust untuk mencegah crash saat runtime (misal: load asset gagal).
-*   **Collections:** Penggunaan `ArrayList`, `CopyOnWriteArrayList`, dan `Stack` untuk manajemen Order, Inventory, dan Thread-safe operations.
-*   **Concurrency (Multithreading):**
-    *   *Game Loop Thread:* Mengatur rendering dan update logika utama.
-    *   *Cooking & Washing Threads:* Timer memasak dan mencuci berjalan secara paralel tanpa membekukan UI.
-    *   *Order Manager Thread:* Mengatur kedatangan pesanan secara dinamis.
+### 1. Class Hierarchy & Inheritance
+Struktur kelas dirancang secara hierarkis untuk memaksimalkan penggunaan ulang kode (code reuse):
 
-### Design Pattern & SOLID
-Game ini juga menerapkan minimal **2 Design Patterns** (seperti *Singleton* pada GamePanel/AssetManager, *State Pattern* pada GameState) dan **3 SOLID Principles** untuk menjaga kode tetap bersih, modular, dan mudah dikembangkan.
+*   **`GameObject` (Abstract Class):** Kelas dasar untuk semua objek di dalam game.
+    *   **`Station` (Abstract Class):** Turunan dari `GameObject`, merepresentasikan tempat kerja (Cutting Station, Cooking Station, Washing Station, Serving Counter).
+    *   **`Item` (Abstract Class):** Turunan dari `GameObject`, merepresentasikan benda yang bisa dipegang.
+        *   **`Ingredient` (Abstract Class):** Bahan makanan (Bun, Patty, Lettuce, dll).
+        *   **`KitchenUtensil` (Abstract Class):** Alat masak (Pan, Plate).
+*   **`Entity` (Abstract Class):** Kelas dasar untuk entitas bergerak, digunakan oleh `ChefUI` dan `Chef`.
+*   **`Action` (Abstract Class):** Pola desain Command untuk menangani aksi chef, diimplementasikan oleh `CuttingAction`, `CookingAction`, `WashingAction`, dan `ServingAction`.
+
+### 2. Interfaces & Enums
+*   **Interfaces:**
+    *   `CookingDevice`: Diimplementasikan oleh `OBJ_FryingPan` dan `OBJ_Plate` untuk menangani logika pemanasan/penyajian.
+    *   `Chopable`: Menandakan bahan yang bisa dipotong.
+    *   `Cookable`: Menandakan bahan yang bisa dimasak.
+*   **Enums:**
+    *   `IngredientState`: Mengatur status bahan (RAW, CHOPPED, COOKED, BURNED).
+
+### 3. Multithreading (Concurrency)
+Game ini menggunakan sistem *multithreading* yang kompleks untuk memastikan simulasi berjalan lancar tanpa memblokir UI:
+1.  **Game Loop Thread:** Thread utama yang menangani rendering dan update logika game (60 FPS).
+2.  **Order Manager Thread:** Mengatur spawn pesanan secara dinamis berdasarkan tingkat kesulitan.
+3.  **Cooking Thread:** Menghitung durasi memasak di kompor.
+4.  **Washing Thread:** Menghitung durasi mencuci piring kotor.
+5.  **Cutting Thread:** Menangani proses pemotongan bahan.
+6.  **Serving Thread:** Thread khusus di `ServingCounter` (dipanggil oleh `ServingAction`) untuk memproses validasi pesanan selama 10 detik sebelum skor diberikan.
 
 ## 🧑‍💻 Kontributor
 
@@ -52,7 +66,7 @@ Pastikan Anda telah menginstal **Java Development Kit (JDK)** minimal versi 17.
 
 1.  **Clone repositori ini:**
     ```bash
-    git clone "https://github.com/NazwanSM/IF2010-Tubes-OOP-Kel11"
+    git clone "https://github.com/LaurensiusDaniRendragraha/IF2010-Nimonscooked-K1-B"
     ```
 
 2.  **Buka terminal** di direktori root project.
@@ -69,18 +83,29 @@ Pastikan Anda telah menginstal **Java Development Kit (JDK)** minimal versi 17.
 
 Game akan melakukan kompilasi dan jendela permainan akan muncul setelah proses selesai.
 
-## 🎮 How To Play (Cara Bermain)
+## 🎮 Gameplay & Difficulty
 
-Tujuan utama permainan adalah menyajikan pesanan (**Orders**) yang sesuai dengan resep sebelum waktu habis.
+### Tingkat Kesulitan (Stages)
+Sebelum memulai permainan, pemain dapat memilih tingkat kesulitan yang akan menentukan target skor dan kecepatan pesanan:
 
-### 🕹️ Kontrol
+1.  **EASY**
+    *   **Target Skor:** 150 Poin
+    *   Cocok untuk pemula yang ingin belajar mekanisme permainan.
+2.  **MEDIUM**
+    *   **Target Skor:** 300 Poin
+    *   Tantangan standar dengan frekuensi pesanan yang lebih cepat.
+3.  **HARD**
+    *   **Target Skor:** 500 Poin
+    *   Mode tersulit dengan pesanan yang datang bertubi-tubi.
+
+### Kontrol Permainan
 
 | Tombol | Aksi | Deskripsi |
 | :---: | :--- | :--- |
 | **W A S D** | **Move Chef** | Menggerakkan karakter Chef ke atas, kiri, bawah, dan kanan. |
 | **ENTER** | **Interact** | Mengambil item, meletakkan item, atau berinteraksi dengan station. |
-| **Q** | **Throw Item** | Melempar item yang sedang dipegang (Hati-hati jangan sampai salah lempar!). |
-| **V** | **Action** | Melakukan aksi khusus seperti **Memotong (Chop)** atau **Mencuci (Wash)**. |
+| **Q** | **Throw Item** | Melempar item yang sedang dipegang. |
+| **V** | **Action** | Melakukan aksi khusus (Memotong/Mencuci). |
 | **B** | **Switch Chef** | Mengganti kontrol antara Chef Kebin dan Chef Stewart. |
 | **SPACE** | **Dash** | Bergerak cepat (Sprint) untuk durasi singkat. |
 | **ESC** | **Pause / Back** | Menjeda permainan atau kembali ke menu sebelumnya. |
@@ -90,4 +115,7 @@ Tujuan utama permainan adalah menyajikan pesanan (**Orders**) yang sesuai dengan
 2.  **Time Limit:** Setiap stage memiliki batas waktu. Game berakhir jika waktu habis.
 3.  **Orders:** Perhatikan tiket pesanan di pojok kanan atas.
 4.  **Game Over:**
-    *   **Time's Up:** Waktu habis
+    *   **Time's Up:** Waktu habis sebelum target skor tercapai.
+    *   **Too Many Failures:** Gagal menyajikan 3 pesanan berturut-turut (Hangus/Salah Resep/Expired).
+
+Selamat Memasak! 👨‍🍳👩‍🍳
